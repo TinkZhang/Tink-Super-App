@@ -926,21 +926,42 @@ private fun ColumnScope.WishlistCardInfo(
         PlatformIconBadge(platform)
     }
     Spacer(Modifier.weight(1f))
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        book.category?.takeIf { it.isNotBlank() }?.let {
-            AssistChip(onClick = {}, label = { Text(it) })
-        } ?: Spacer(Modifier.width(1.dp))
-        FilledTonalIconButton(
-            onClick = { onEvent(BookEvent.MoveToReading(book)) },
-            modifier = Modifier.testTag("book_move_to_reading_${book.id}"),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.BookmarkAdd, contentDescription = "Move to reading")
+            book.category?.takeIf { it.isNotBlank() }?.let { cat ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = cat,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } ?: Spacer(Modifier.width(1.dp))
+            FilledTonalButton(
+                onClick = { onEvent(BookEvent.MoveToReading(book)) },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier
+                    .height(30.dp)
+                    .testTag("book_move_to_reading_${book.id}"),
+            ) {
+                Icon(
+                    Icons.Outlined.BookmarkAdd,
+                    contentDescription = "Move to reading",
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text("Start", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            }
         }
-    }
 }
 
 @Composable
@@ -1730,24 +1751,54 @@ private fun BookMetadataRow(
     pages: Int?,
     publishYear: Int?,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         rating?.let {
-            SearchMetadataValue(
-                icon = Icons.Filled.Star,
-                text = String.format(Locale.US, "%.1f", it),
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color(0xFFFEF3C7))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = "★ ${String.format(Locale.US, "%.1f", it)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF92400E),
+                )
+            }
         }
         pages?.let {
-            SearchMetadataValue(
-                icon = Icons.Outlined.AutoStories,
-                text = "$it",
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = "${it}p",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         publishYear?.let {
-            SearchMetadataValue(
-                icon = Icons.Outlined.CalendarMonth,
-                text = "$it",
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = "$it",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -2997,18 +3048,27 @@ private fun PlatformIconBadge(
     platform: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .padding(5.dp),
-        contentAlignment = Alignment.Center,
+            .clip(RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             painter = painterResource(platformIconDrawable(platform)),
             contentDescription = platform,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(14.dp),
             tint = Color.Unspecified,
+        )
+        Text(
+            text = platform,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
