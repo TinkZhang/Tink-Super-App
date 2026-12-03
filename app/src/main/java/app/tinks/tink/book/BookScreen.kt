@@ -127,11 +127,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -871,69 +875,59 @@ internal fun BookListCard(
     onEvent: (BookEvent) -> Unit,
     readingTimeEntries: List<app.tinks.tink.time.TimeEntry> = emptyList(),
 ) {
-    Box(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEvent(BookEvent.OpenDetail(book.id)) }
             .testTag("book_item_${book.id}"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        ),
     ) {
-        // Card surface sits 10.dp below the top so the book cover genuinely floats & protrudes along the Z-axis.
-        Card(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-            ),
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
+            BookCover(
+                url = book.coverUrl,
+                title = book.title,
+                modifier = Modifier.width(86.dp),
+            )
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 114.dp, top = 12.dp, end = 14.dp, bottom = 12.dp),
+                    .weight(1f)
+                    .heightIn(min = 126.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 120.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Text(
-                        book.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        book.author ?: book.publisher.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    when (book.state) {
-                        BookState.Reading -> ReadingListCardInfo(book)
-                        BookState.Wish -> WishlistCardInfo(book, onEvent)
-                        BookState.Archived -> ArchivedListCardInfo(book, readingTimeEntries)
-                    }
+                Text(
+                    book.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    book.author ?: book.publisher.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                when (book.state) {
+                    BookState.Reading -> ReadingListCardInfo(book)
+                    BookState.Wish -> WishlistCardInfo(book, onEvent)
+                    BookState.Archived -> ArchivedListCardInfo(book, readingTimeEntries)
                 }
             }
         }
-
-        // Elevated floating book cover protruding above the card's top edge
-        BookCover(
-            url = book.coverUrl,
-            title = book.title,
-            modifier = Modifier
-                .padding(start = 12.dp)
-                .width(88.dp)
-                .align(Alignment.TopStart),
-        )
     }
 }
 
@@ -3204,23 +3198,69 @@ private fun BookCover(
     modifier: Modifier = Modifier,
 ) {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val borderColor = if (isDark) {
-        Color.White.copy(alpha = 0.22f)
-    } else {
-        Color.White.copy(alpha = 0.7f)
-    }
+    val cornerRadius = 8.dp
+    val rimBrush = Brush.linearGradient(
+        colors = if (isDark) {
+            listOf(Color.White.copy(alpha = 0.28f), Color.Black.copy(alpha = 0.45f))
+        } else {
+            listOf(Color.White.copy(alpha = 0.85f), Color.Black.copy(alpha = 0.14f))
+        },
+    )
     Card(
         modifier = modifier
             .aspectRatio(0.68f)
-            .shadow(
-                elevation = 12.dp,
-                shape = RoundedCornerShape(10.dp),
-                ambientColor = Color.Black.copy(alpha = if (isDark) 0.65f else 0.28f),
-                spotColor = Color.Black.copy(alpha = if (isDark) 0.8f else 0.36f),
-            ),
-        shape = RoundedCornerShape(10.dp),
+            .drawBehind {
+                val radiusPx = cornerRadius.toPx()
+                drawIntoCanvas { canvas ->
+                    // Soft directional key shadow cast onto the card surface below & slightly right
+                    val keyPaint = Paint().apply {
+                        asFrameworkPaint().apply {
+                            isAntiAlias = true
+                            color = android.graphics.Color.TRANSPARENT
+                            setShadowLayer(
+                                12.dp.toPx(),
+                                2.dp.toPx(),
+                                6.dp.toPx(),
+                                Color.Black.copy(alpha = if (isDark) 0.72f else 0.30f).toArgb(),
+                            )
+                        }
+                    }
+                    canvas.drawRoundRect(
+                        left = 0f,
+                        top = 0f,
+                        right = size.width,
+                        bottom = size.height,
+                        radiusX = radiusPx,
+                        radiusY = radiusPx,
+                        paint = keyPaint,
+                    )
+                    // Tight ambient contact shadow directly beneath the cover
+                    val ambientPaint = Paint().apply {
+                        asFrameworkPaint().apply {
+                            isAntiAlias = true
+                            color = android.graphics.Color.TRANSPARENT
+                            setShadowLayer(
+                                4.dp.toPx(),
+                                0f,
+                                2.dp.toPx(),
+                                Color.Black.copy(alpha = if (isDark) 0.55f else 0.18f).toArgb(),
+                            )
+                        }
+                    }
+                    canvas.drawRoundRect(
+                        left = 0f,
+                        top = 0f,
+                        right = size.width,
+                        bottom = size.height,
+                        radiusX = radiusPx,
+                        radiusY = radiusPx,
+                        paint = ambientPaint,
+                    )
+                }
+            },
+        shape = RoundedCornerShape(cornerRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(0.75.dp, borderColor),
+        border = BorderStroke(0.75.dp, rimBrush),
     ) {
         if (url.isNullOrBlank()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -3233,7 +3273,7 @@ private fun BookCover(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(10.dp)),
+                    .clip(RoundedCornerShape(cornerRadius)),
             )
         }
     }
