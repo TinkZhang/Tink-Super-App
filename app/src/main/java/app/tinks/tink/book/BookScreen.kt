@@ -295,6 +295,7 @@ private fun ReadKeeperDestination(
             },
             categories = state.categories,
             selectedCategory = state.selectedCategory,
+            readingTimeEntries = state.readingTimeEntries,
             emptyText = "No ${screen.state.listTitle(state.selectedArchiveStatus).lowercase()} books",
             onCategorySelected = { onEvent(BookEvent.SelectCategory(it)) },
             onEvent = onEvent,
@@ -779,6 +780,7 @@ private fun BookList(
     books: List<Book>,
     @Suppress("UNUSED_PARAMETER") categories: List<String>,
     selectedCategory: String?,
+    readingTimeEntries: List<app.tinks.tink.time.TimeEntry> = emptyList(),
     emptyText: String,
     onCategorySelected: (String?) -> Unit,
     onEvent: (BookEvent) -> Unit,
@@ -826,7 +828,7 @@ private fun BookList(
             }
         }
         items(filteredBooks, key = { it.id }) { book ->
-            BookListCard(book, onEvent)
+            BookListCard(book, onEvent, readingTimeEntries)
         }
     }
 }
@@ -862,6 +864,7 @@ private fun BookCategoryFilters(
 internal fun BookListCard(
     book: Book,
     onEvent: (BookEvent) -> Unit,
+    readingTimeEntries: List<app.tinks.tink.time.TimeEntry> = emptyList(),
 ) {
     Card(
         modifier = Modifier
@@ -899,7 +902,7 @@ internal fun BookListCard(
                 when (book.state) {
                     BookState.Reading -> ReadingListCardInfo(book)
                     BookState.Wish -> WishlistCardInfo(book, onEvent)
-                    BookState.Archived -> ArchivedListCardInfo(book)
+                    BookState.Archived -> ArchivedListCardInfo(book, readingTimeEntries)
                 }
             }
         }
@@ -965,7 +968,10 @@ private fun ColumnScope.WishlistCardInfo(
 }
 
 @Composable
-private fun ColumnScope.ArchivedListCardInfo(book: Book) {
+private fun ColumnScope.ArchivedListCardInfo(
+    book: Book,
+    readingTimeEntries: List<app.tinks.tink.time.TimeEntry> = emptyList(),
+) {
     BookMetadataRow(book.rating, book.pages, book.publishYear)
     book.platform?.takeIf { it.isNotBlank() }?.let { platform ->
         PlatformIconBadge(platform)
@@ -995,7 +1001,7 @@ private fun ColumnScope.ArchivedListCardInfo(book: Book) {
         }
         Text(
             if (book.archiveStatus == ArchiveStatus.Done) {
-                book.readingDurationLabel()
+                book.readingDurationLabel(readingTimeEntries)
             } else {
                 book.archiveProgressLabel()
             },
@@ -1670,8 +1676,39 @@ private fun Book.archiveProgressLabel(): String =
         ?: progressPercentageForDisplay()?.let { "${it.toInt()}%" }
         ?: ""
 
-private fun Book.readingDurationLabel(): String =
-    String.format(Locale.US, "%.1f h", readingDurationMinutes / 60.0)
+private fun Book.readingDurationLabel(
+    readingTimeEntries: List<app.tinks.tink.time.TimeEntry> = emptyList(),
+): String {
+    val estimatedMinutes = estimateMinutesFromTimeEntries(readingTimeEntries) ?: readingDurationMinutes
+    return String.format(Locale.US, "%.1f h", estimatedMinutes / 60.0)
+}
+
+private fun Book.estimateMinutesFromTimeEntries(
+    entries: List<app.tinks.tink.time.TimeEntry>,
+): Int? {
+    val totalPages = pages?.takeIf { it > 0 } ?: return null
+    val matching = entries.filter { it.title.startsWith(title, ignoreCase = true) }
+    if (matching.isEmpty()) return null
+    var deltaPagesSum = 0
+    var deltaMinutesSum = 0L
+    val pageRangeRegex = Regex("""Page\s+(\d+)\s*-\s*Page\s+(\d+)""", RegexOption.IGNORE_CASE)
+    for (entry in matching) {
+        val match = pageRangeRegex.find(entry.title) ?: continue
+        val startPage = match.groupValues[1].toIntOrNull() ?: continue
+        val endPage = match.groupValues[2].toIntOrNull() ?: continue
+        val deltaPages = endPage - startPage
+        if (deltaPages <= 0) continue
+        val minutes = runCatching {
+            java.time.Duration.between(entry.start, entry.end).toMinutes()
+        }.getOrDefault(0L)
+        if (minutes <= 0L) continue
+        deltaPagesSum += deltaPages
+        deltaMinutesSum += minutes
+    }
+    if (deltaPagesSum <= 0 || deltaMinutesSum <= 0L) return null
+    val ratePerMinute = deltaPagesSum.toDouble() / deltaMinutesSum.toDouble()
+    return (totalPages.toDouble() / ratePerMinute).toInt().coerceAtLeast(1)
+}
 
 private fun archiveStatusIcon(status: ArchiveStatus?): ImageVector =
     if (status == ArchiveStatus.Done) Icons.Outlined.CheckCircle else Icons.Filled.Archive
