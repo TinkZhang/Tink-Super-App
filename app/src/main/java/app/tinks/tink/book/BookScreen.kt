@@ -12,6 +12,7 @@ import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +60,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BookmarkAdd
@@ -84,6 +87,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -127,6 +131,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -800,8 +805,8 @@ private fun BookList(
         modifier = Modifier
             .fillMaxSize()
             .testTag("book_list_content"),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
             BookCategoryFilters(
@@ -866,46 +871,69 @@ internal fun BookListCard(
     onEvent: (BookEvent) -> Unit,
     readingTimeEntries: List<app.tinks.tink.time.TimeEntry> = emptyList(),
 ) {
-    Card(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEvent(BookEvent.OpenDetail(book.id)) }
             .testTag("book_item_${book.id}"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        // Card surface sits 10.dp below the top so the book cover genuinely floats & protrudes along the Z-axis.
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+            ),
         ) {
-            BookCover(book.coverUrl, book.title, Modifier.width(84.dp))
-            Column(
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(154.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                    .fillMaxWidth()
+                    .padding(start = 114.dp, top = 12.dp, end = 14.dp, bottom = 12.dp),
             ) {
-                Text(
-                    book.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    book.author ?: book.publisher.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                when (book.state) {
-                    BookState.Reading -> ReadingListCardInfo(book)
-                    BookState.Wish -> WishlistCardInfo(book, onEvent)
-                    BookState.Archived -> ArchivedListCardInfo(book, readingTimeEntries)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 120.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Text(
+                        book.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        book.author ?: book.publisher.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    when (book.state) {
+                        BookState.Reading -> ReadingListCardInfo(book)
+                        BookState.Wish -> WishlistCardInfo(book, onEvent)
+                        BookState.Archived -> ArchivedListCardInfo(book, readingTimeEntries)
+                    }
                 }
             }
         }
+
+        // Elevated floating book cover protruding above the card's top edge
+        BookCover(
+            url = book.coverUrl,
+            title = book.title,
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .width(88.dp)
+                .align(Alignment.TopStart),
+        )
     }
 }
 
@@ -977,6 +1005,10 @@ private fun ColumnScope.ArchivedListCardInfo(
         PlatformIconBadge(platform)
     }
     Spacer(Modifier.weight(1f))
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 2.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
+    )
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -990,7 +1022,7 @@ private fun ColumnScope.ArchivedListCardInfo(
             Icon(
                 archiveStatusIcon(status),
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(15.dp),
                 tint = archiveStatusColor(status),
             )
             Text(
@@ -999,15 +1031,41 @@ private fun ColumnScope.ArchivedListCardInfo(
                 color = archiveStatusColor(status),
             )
         }
-        Text(
-            if (book.archiveStatus == ArchiveStatus.Done) {
-                book.readingDurationLabel(readingTimeEntries)
-            } else {
-                book.archiveProgressLabel()
-            },
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (book.archiveStatus == ArchiveStatus.Done) {
+            val durationText = book.readingDurationLabel(readingTimeEntries)
+            val isZero = durationText == "0.0 h"
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Icon(
+                    Icons.Outlined.Schedule,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = if (isZero) {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                )
+                Text(
+                    text = durationText,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (isZero) FontWeight.Normal else FontWeight.SemiBold,
+                    color = if (isZero) {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                )
+            }
+        } else {
+            Text(
+                book.archiveProgressLabel(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -1686,28 +1744,42 @@ private fun Book.readingDurationLabel(
 private fun Book.estimateMinutesFromTimeEntries(
     entries: List<app.tinks.tink.time.TimeEntry>,
 ): Int? {
-    val totalPages = pages?.takeIf { it > 0 } ?: return null
     val matching = entries.filter { it.title.startsWith(title, ignoreCase = true) }
     if (matching.isEmpty()) return null
-    var deltaPagesSum = 0
-    var deltaMinutesSum = 0L
     val pageRangeRegex = Regex("""Page\s+(\d+)\s*-\s*Page\s+(\d+)""", RegexOption.IGNORE_CASE)
+    val percentRangeRegex = Regex("""(\d+(?:\.\d+)?)%\s*-\s*(\d+(?:\.\d+)?)%""")
+
+    var fractionSum = 0.0
+    var deltaMinutesSum = 0L
+    val totalPages = pages?.takeIf { it > 0 }?.toDouble()
+
     for (entry in matching) {
-        val match = pageRangeRegex.find(entry.title) ?: continue
-        val startPage = match.groupValues[1].toIntOrNull() ?: continue
-        val endPage = match.groupValues[2].toIntOrNull() ?: continue
-        val deltaPages = endPage - startPage
-        if (deltaPages <= 0) continue
         val minutes = runCatching {
             java.time.Duration.between(entry.start, entry.end).toMinutes()
         }.getOrDefault(0L)
         if (minutes <= 0L) continue
-        deltaPagesSum += deltaPages
+
+        val pageMatch = pageRangeRegex.find(entry.title)
+        val percentMatch = percentRangeRegex.find(entry.title)
+        val fractionDelta = when {
+            pageMatch != null && totalPages != null -> {
+                val startPage = pageMatch.groupValues[1].toDoubleOrNull() ?: continue
+                val endPage = pageMatch.groupValues[2].toDoubleOrNull() ?: continue
+                ((endPage - startPage) / totalPages).takeIf { it > 0.0 }
+            }
+            percentMatch != null -> {
+                val startPct = percentMatch.groupValues[1].toDoubleOrNull() ?: continue
+                val endPct = percentMatch.groupValues[2].toDoubleOrNull() ?: continue
+                ((endPct - startPct) / 100.0).takeIf { it > 0.0 }
+            }
+            else -> null
+        } ?: continue
+
+        fractionSum += fractionDelta
         deltaMinutesSum += minutes
     }
-    if (deltaPagesSum <= 0 || deltaMinutesSum <= 0L) return null
-    val ratePerMinute = deltaPagesSum.toDouble() / deltaMinutesSum.toDouble()
-    return (totalPages.toDouble() / ratePerMinute).toInt().coerceAtLeast(1)
+    if (fractionSum <= 0.0 || deltaMinutesSum <= 0L) return null
+    return (deltaMinutesSum.toDouble() / fractionSum).toInt().coerceAtLeast(1)
 }
 
 private fun archiveStatusIcon(status: ArchiveStatus?): ImageVector =
@@ -1788,6 +1860,9 @@ private fun BookMetadataRow(
     pages: Int?,
     publishYear: Int?,
 ) {
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val ratingBg = if (isDark) Color(0xFF3E2D0C) else Color(0xFFFEF3C7)
+    val ratingFg = if (isDark) Color(0xFFFCD34D) else Color(0xFF92400E)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1796,14 +1871,14 @@ private fun BookMetadataRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFFFEF3C7))
+                    .background(ratingBg)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
                 Text(
                     text = "★ ${String.format(Locale.US, "%.1f", it)}",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF92400E),
+                    color = ratingFg,
                 )
             }
         }
@@ -1811,7 +1886,7 @@ private fun BookMetadataRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
                 Text(
@@ -1826,7 +1901,7 @@ private fun BookMetadataRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
                 Text(
@@ -1964,7 +2039,7 @@ private fun BookDetail(
                         ProgressLine(book, animateChanges = true)
                         if (book.archiveStatus == ArchiveStatus.Done) {
                             Text(
-                                text = "Reading time · ${book.readingDurationLabel()}",
+                                text = "Reading time · ${book.readingDurationLabel(readingTimeEntries)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.testTag("book_done_reading_duration"),
@@ -3128,17 +3203,24 @@ private fun BookCover(
     title: String,
     modifier: Modifier = Modifier,
 ) {
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val borderColor = if (isDark) {
+        Color.White.copy(alpha = 0.22f)
+    } else {
+        Color.White.copy(alpha = 0.7f)
+    }
     Card(
         modifier = modifier
             .aspectRatio(0.68f)
             .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(8.dp),
-                ambientColor = Color.Black.copy(alpha = 0.28f),
-                spotColor = Color.Black.copy(alpha = 0.34f),
+                elevation = 12.dp,
+                shape = RoundedCornerShape(10.dp),
+                ambientColor = Color.Black.copy(alpha = if (isDark) 0.65f else 0.28f),
+                spotColor = Color.Black.copy(alpha = if (isDark) 0.8f else 0.36f),
             ),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(0.75.dp, borderColor),
     ) {
         if (url.isNullOrBlank()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -3151,7 +3233,7 @@ private fun BookCover(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(10.dp)),
             )
         }
     }
