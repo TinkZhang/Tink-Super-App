@@ -249,14 +249,22 @@ class BookViewModel @Inject constructor(
             .onEach { result ->
                 when (result) {
                     ApiResult.Loading -> Unit
-                    is ApiResult.Success -> _state.update {
+                    is ApiResult.Success -> _state.update { current ->
                         val readingEntries = result.data.entries.filter { entry -> entry.type == READING_TIME_TYPE }
-                        it.copy(
-                            readingRecordDates = readingEntries
-                                .asSequence()
-                                .map { entry -> entry.start.toLocalDate() }
-                                .filter { date -> date.year == startDate.year }
-                                .toSet(),
+                        val entryDates = readingEntries
+                            .asSequence()
+                            .map { entry -> entry.start.toLocalDate() }
+                            .filter { date -> date.year == startDate.year }
+                            .toSet()
+                        val bookProgressDates = (current.readingBooks + current.archivedBooks)
+                            .asSequence()
+                            .mapNotNull { book ->
+                                book.archivedDate?.let { raw -> runCatching { LocalDate.parse(raw) }.getOrNull() }
+                            }
+                            .filter { date -> date.year == startDate.year }
+                            .toSet()
+                        current.copy(
+                            readingRecordDates = current.readingRecordDates + entryDates + bookProgressDates,
                             readingTimeEntries = readingEntries,
                         )
                     }
@@ -303,8 +311,6 @@ class BookViewModel @Inject constructor(
 
     private fun selectCategory(category: String?) {
         _state.update { it.copy(selectedCategory = category) }
-        val state = (_state.value.screen as? BooksScreenState.List)?.state ?: return
-        loadList(state, category)
     }
 
     private fun openDetail(bookId: Long) {
@@ -563,8 +569,14 @@ class BookViewModel @Inject constructor(
                     is ApiResult.Success -> {
                         _state.update {
                             val updated = it.withUpdatedBook(result.data)
+                            val updatedDates = if (timeEntry == null) {
+                                updated.readingRecordDates + LocalDate.now()
+                            } else {
+                                updated.readingRecordDates
+                            }
                             updated.copy(
                                 readingBooks = updated.readingBooks.mostRecentlyUpdatedFirst(),
+                                readingRecordDates = updatedDates,
                                 isLoading = false,
                             )
                         }
@@ -734,9 +746,14 @@ internal fun BookEvent.UpdateReadingProgress.toReadingProgressSave(book: Book): 
     if (start == null && stop == null) return ReadingProgressSave(page, book.readingDurationMinutes, null)
     if (start == null || stop == null || !stop.isAfter(start)) return null
     val elapsedMinutes = ((Duration.between(start, stop).seconds.coerceAtLeast(1) + 59) / 60).toInt()
+    val estimatedTotalMinutes = estimateTotalReadingMinutes(
+        book = book,
+        targetUnits = page,
+        elapsedMinutes = elapsedMinutes,
+    )
     return ReadingProgressSave(
         currentPage = page,
-        durationMinutes = book.readingDurationMinutes + elapsedMinutes,
+        durationMinutes = estimatedTotalMinutes ?: (book.readingDurationMinutes + elapsedMinutes),
         timeEntry = TimeUpsertRequest(
             type = READING_TIME_TYPE,
             start = start.toString(),
@@ -745,6 +762,26 @@ internal fun BookEvent.UpdateReadingProgress.toReadingProgressSave(book: Book): 
             description = "ReadKeeper reading progress update",
         ),
     )
+}
+
+internal fun estimateTotalReadingMinutes(
+    book: Book,
+    targetUnits: Int,
+    elapsedMinutes: Int,
+): Int? {
+    if (elapsedMinutes <= 0) return null
+    val startUnits = book.currentPage ?: 0
+    val deltaUnits = targetUnits - startUnits
+    if (deltaUnits <= 0) return null
+    val totalLengthUnits = when (book.pageFormat) {
+        BookPageFormat.Page -> book.pages?.takeIf { it > 0 } ?: return null
+        BookPageFormat.Percent100 -> 100
+        BookPageFormat.Percent1000 -> 1000
+        BookPageFormat.Percent10000 -> 10000
+    }
+    val ratePerMinute = deltaUnits.toDouble() / elapsedMinutes.toDouble()
+    if (ratePerMinute <= 0.0) return null
+    return (totalLengthUnits.toDouble() / ratePerMinute).toInt().coerceAtLeast(1)
 }
 
 internal const val READING_TIME_TYPE = 2

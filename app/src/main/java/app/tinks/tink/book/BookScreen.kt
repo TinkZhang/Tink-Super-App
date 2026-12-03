@@ -125,8 +125,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
@@ -775,12 +777,23 @@ private fun Int.badgeText(): String = if (this > 99) "99+" else toString()
 private fun BookList(
     state: BookState,
     books: List<Book>,
-    categories: List<String>,
+    @Suppress("UNUSED_PARAMETER") categories: List<String>,
     selectedCategory: String?,
     emptyText: String,
     onCategorySelected: (String?) -> Unit,
     onEvent: (BookEvent) -> Unit,
 ) {
+    val localCategories = remember(books) {
+        books.mapNotNull { it.category?.trim()?.takeIf { c -> c.isNotEmpty() } }
+            .distinct()
+            .sorted()
+    }
+    val activeCategory = selectedCategory?.takeIf { it in localCategories }
+    val filteredBooks = remember(books, activeCategory) {
+        if (activeCategory == null) books
+        else books.filter { it.category?.trim() == activeCategory }
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -790,13 +803,13 @@ private fun BookList(
     ) {
         item {
             BookCategoryFilters(
-                categories = categories,
-                selectedCategory = selectedCategory,
+                categories = localCategories,
+                selectedCategory = activeCategory,
                 allLabel = if (state == BookState.Archived) "All categories" else "All",
                 onCategorySelected = onCategorySelected,
             )
         }
-        if (books.isEmpty()) {
+        if (filteredBooks.isEmpty()) {
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -812,7 +825,7 @@ private fun BookList(
                 }
             }
         }
-        items(books, key = { it.id }) { book ->
+        items(filteredBooks, key = { it.id }) { book ->
             BookListCard(book, onEvent)
         }
     }
@@ -855,14 +868,14 @@ internal fun BookListCard(
             .fillMaxWidth()
             .clickable { onEvent(BookEvent.OpenDetail(book.id)) }
             .testTag("book_item_${book.id}"),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(
-            modifier = Modifier.padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            BookCover(book.coverUrl, book.title, Modifier.width(88.dp))
+            BookCover(book.coverUrl, book.title, Modifier.width(84.dp))
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -909,6 +922,9 @@ private fun ColumnScope.WishlistCardInfo(
     onEvent: (BookEvent) -> Unit,
 ) {
     BookMetadataRow(book.rating, book.pages, book.publishYear)
+    book.platform?.takeIf { it.isNotBlank() }?.let { platform ->
+        PlatformIconBadge(platform)
+    }
     Spacer(Modifier.weight(1f))
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -3016,8 +3032,15 @@ private fun BookCover(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.aspectRatio(0.68f),
-        shape = RoundedCornerShape(6.dp),
+        modifier = modifier
+            .aspectRatio(0.68f)
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(8.dp),
+                ambientColor = Color.Black.copy(alpha = 0.28f),
+                spotColor = Color.Black.copy(alpha = 0.34f),
+            ),
+        shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         if (url.isNullOrBlank()) {
@@ -3028,9 +3051,10 @@ private fun BookCover(
             AsyncImage(
                 model = url,
                 contentDescription = title,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(6.dp)),
+                    .clip(RoundedCornerShape(8.dp)),
             )
         }
     }

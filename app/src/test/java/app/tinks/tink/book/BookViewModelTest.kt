@@ -76,10 +76,11 @@ class BookViewModelTest {
         val viewModel = BookViewModel(repository, FakeTimeRepository())
 
         viewModel.onEvent(BookEvent.OpenList(BookState.Reading))
+        val requestCountBeforeSelect = repository.requests.size
         viewModel.onEvent(BookEvent.SelectCategory("Science Fiction"))
 
         assertEquals("Science Fiction", viewModel.uiState.value.selectedCategory)
-        assertEquals(BookState.Reading to "Science Fiction", repository.requests.last())
+        assertEquals(requestCountBeforeSelect, repository.requests.size)
     }
 
     @Test
@@ -229,9 +230,9 @@ class BookViewModelTest {
         assertEquals(stopTime.toString(), payload.end)
         assertEquals("Currently reading Page 80 - Page 100", payload.title)
         assertEquals(100, repository.updatePayloads.last().currentPage)
-        assertEquals(130, repository.updatePayloads.last().readingDurationMinutes)
+        assertEquals(100, repository.updatePayloads.last().readingDurationMinutes)
         assertEquals(100, viewModel.uiState.value.selectedBook?.currentPage)
-        assertEquals(130, viewModel.uiState.value.selectedBook?.readingDurationMinutes)
+        assertEquals(100, viewModel.uiState.value.selectedBook?.readingDurationMinutes)
     }
 
     @Test

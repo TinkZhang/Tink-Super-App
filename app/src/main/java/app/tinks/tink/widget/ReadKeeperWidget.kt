@@ -113,8 +113,10 @@ private fun LatestBookContent(state: ReadKeeperWidgetState.Loaded) {
             Image(
                 provider = cover,
                 contentDescription = state.book.title,
-                contentScale = ContentScale.Fit,
-                modifier = GlanceModifier.size(coverWidth, coverHeight),
+                contentScale = ContentScale.Crop,
+                modifier = GlanceModifier
+                    .size(coverWidth, coverHeight)
+                    .cornerRadius(12.dp),
             )
             Spacer(GlanceModifier.width(16.dp))
         }

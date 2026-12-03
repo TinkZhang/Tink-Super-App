@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReadKeeper · Book List UI 优化原型 v2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Roboto", sans-serif);
+    background: var(--background, #f6f7f9);
+    color: var(--foreground, #171717);
+    padding: 16px;
+    line-height: 1.45;
+  }
+  .layout {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .phone-bezel {
+    width: 344px;
+    background: #14161f;
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.26), inset 0 0 0 2px #2c3147;
+  }
+  .phone-screen {
+    width: 320px;
+    height: 640px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #fef7ff;
+    color: #1d1b20;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    height: 54px;
+    padding: 14px 14px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fef7ff;
+    border-bottom: 1px solid #ece6f0;
+  }
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Local Category Filter Bar */
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px 6px;
+    overflow-x: auto;
+    background: #fef7ff;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    border: 1px solid #cac4d0;
+    background: #ffffff;
+    color: #49454f;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .filter-chip.active {
+    background: #eaddff;
+    border-color: #6750a4;
+    color: #21005d;
+  }
+
+  .list-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .book-card {
+    background: #f7f2fa;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid #ece6f0;
+  }
+
+  .cover-wrap {
+    width: 82px;
+    height: 122px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    transform: translateY(-4px);
+    box-shadow:
+      0 10px 20px rgba(29, 27, 32, 0.24),
+      0 4px 8px rgba(29, 27, 32, 0.14);
+    border: 1px solid rgba(255,255,255,0.55);
+    background: #eaddff;
+  }
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .book-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+  .book-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1d1b20;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .book-author {
+    font-size: 12px;
+    color: #49454f;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+    align-items: center;
+  }
+  .platform-row {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+  }
+  .pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #ece6f0;
+    color: #49454f;
+  }
+  .pill.rating { background: #fef3c7; color: #92400e; }
+  .pill.platform { background: #eaddff; color: #21005d; }
+
+  .bottom-row { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #49454f; }
+  .progress-pct { color: #6750a4; font-weight: 700; }
+  .progress-track { height: 6px; border-radius: 999px; background: #e6e0e9; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: #6750a4; }
+
+  .wish-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .btn-start { border: none; background: #eaddff; color: #21005d; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+  .done-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; font-weight: 600; }
+  .done-date { color: #166534; }
+  .done-time { color: #6750a4; }
+
+  /* Right Inspector */
+  .inspector { flex: 1; min-width: 280px; max-width: 540px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card, #fff);
+    color: var(--card-foreground, #171717);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+    padding: 14px 16px;
+  }
+  .card h3 { font-size: 14px; margin-bottom: 8px; }
+  .page-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .page-btn {
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--secondary, #f1f5f9);
+    color: var(--secondary-foreground, #1e293b);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .page-btn.active {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #fff);
+    border-color: var(--primary, #2563eb);
+  }
+  .card ul { padding-left: 18px; font-size: 13px; color: var(--muted-foreground, #475569); display: flex; flex-direction: column; gap: 6px; }
+  .card strong { color: var(--foreground, #0f172a); }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone-bezel">
+    <div class="phone-screen">
+      <div class="topbar">
+        <div class="topbar-title"><span>←</span><span id="pageTitle">Reading</span></div>
+        <span style="font-size:12px;color:#6750a4;font-weight:600;">320×640</span>
+      </div>
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="list-body" id="listBody"></div>
+    </div>
+  </div>
+
+  <div class="inspector">
+    <div class="card">
+      <h3>切换独立列表页（各自独立页面，无 Tab）</h3>
+      <div class="page-switch">
+        <button class="page-btn active" data-page="reading" type="button">Reading 列表页</button>
+        <button class="page-btn" data-page="wish" type="button">Wishlist 列表页</button>
+        <button class="page-btn" data-page="done" type="button">Done 列表页</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>v2 调整要点</h3>
+      <ul>
+        <li><strong>平台始终单独一行</strong>：在评分/页数/出版年下方独立成行，视觉更整齐。</li>
+        <li><strong>Done 列表去掉“估算”二字</strong>：直接显示 <code>⏱ 14.2 h</code>。</li>
+        <li><strong>顶部 Category 本地筛选</strong>：自动汇总当前列表所有 item 的 <code>category</code>，点击即可本地过滤（无需新增后端接口）。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const COVERS = {
+  ddia: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 235'><defs><linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23dc2626'/><stop offset='100%25' stop-color='%237f1d1d'/></linearGradient></defs><rect width='160' height='235' fill='url(%23g1)'/><rect x='14' y='24' width='132' height='4' fill='%23fca5a5'/><text x='14' y='64' fill='white' font-size='18' font-family='sans-serif' font-weight='bold'>Designing</text><text x='14' y='88' fill='white' font-size='18' font-family='sans-serif' font-weight='bold'>Data-Intensive</text><text x='14' y='112' fill='white' font-size='18' font-family='sans-serif' font-weight='bold'>Applications</text></svg>",
+  dune: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 235'><defs><linearGradient id='g2' x1='0' y1='0' x2='0' y2='1'><stop offset='0%25' stop-color='%23f59e0b'/><stop offset='100%25' stop-color='%2378350f'/></linearGradient></defs><rect width='160' height='235' fill='url(%23g2)'/><circle cx='80' cy='75' r='32' fill='%23fef3c7' opacity='0.85'/><path d='M0 165 Q80 130 160 175 L160 235 L0 235 Z' fill='%23451a03'/><text x='80' y='205' text-anchor='middle' fill='%23fde68a' font-size='22' font-family='serif' font-weight='bold'>DUNE</text></svg>",
+  sicp: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 235'><rect width='160' height='235' fill='%231e1b4b'/><circle cx='80' cy='105' r='44' fill='none' stroke='%23818cf8' stroke-width='4'/><text x='80' y='113' text-anchor='middle' fill='%23e0e7ff' font-size='24' font-family='serif' font-weight='bold'>λ</text><text x='80' y='195' text-anchor='middle' fill='%23c7d2fe' font-size='14' font-family='sans-serif' font-weight='bold'>SICP</text></svg>"
+};
+
+const DATA = {
+  reading: [
+    { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", cover: COVERS.ddia, rating: "4.9", pages: "616p", year: "2017", platform: "Kindle", category: "Tech", pct: 42, cur: "258 / 616" },
+    { title: "Dune", author: "Frank Herbert", cover: COVERS.dune, rating: "4.7", pages: "688p", year: "1965", platform: "Apple Books", category: "Sci-Fi", pct: 25, cur: "172 / 688" }
+  ],
+  wish: [
+    { title: "Dune", author: "Frank Herbert", cover: COVERS.dune, rating: "4.7", pages: "688p", year: "1965", platform: "Kindle", category: "Sci-Fi" },
+    { title: "Structure and Interpretation of Computer Programs", author: "Harold Abelson", cover: COVERS.sicp, rating: "4.8", pages: "657p", year: "1996", platform: "PDF", category: "Tech" }
+  ],
+  done: [
+    { title: "Dune", author: "Frank Herbert", cover: COVERS.dune, rating: "4.8", pages: "688p", year: "1965", platform: "Kindle", category: "Sci-Fi", doneDate: "2026-11-20", estTime: "14.2 h" },
+    { title: "Structure and Interpretation of Computer Programs", author: "Harold Abelson", cover: COVERS.sicp, rating: "5.0", pages: "657p", year: "1996", platform: "Paper", category: "Tech", doneDate: "2026-10-08", estTime: "21.5 h" }
+  ]
+};
+
+let currentPage = 'reading';
+let currentCategory = 'All';
+
+function render() {
+  const items = DATA[currentPage];
+  const categories = ['All', ...Array.from(new Set(items.map(b => b.category).filter(Boolean)))];
+  if (!categories.includes(currentCategory)) currentCategory = 'All';
+
+  document.getElementById('pageTitle').textContent =
+    currentPage === 'reading' ? 'Reading' : currentPage === 'wish' ? 'Wishlist' : 'Done';
+
+  const filterBar = document.getElementById('filterBar');
+  filterBar.innerHTML = categories.map(cat =>
+    `<button class="filter-chip${cat === currentCategory ? ' active' : ''}" data-cat="${cat}" type="button">${cat}</button>`
+  ).join('');
+  filterBar.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentCategory = btn.dataset.cat;
+      render();
+    });
+  });
+
+  const filtered = currentCategory === 'All' ? items : items.filter(b => b.category === currentCategory);
+  document.getElementById('listBody').innerHTML = filtered.map(b => {
+    let bottom = '';
+    if (currentPage === 'reading') {
+      bottom = `<div class="bottom-row">
+        <div class="progress-head"><span>${b.cur}</span><span class="progress-pct">${b.pct}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${b.pct}%"></div></div>
+      </div>`;
+    } else if (currentPage === 'wish') {
+      bottom = `<div class="wish-actions">
+        <span class="pill">${b.category}</span>
+        <button class="btn-start" type="button">+ Start Reading</button>
+      </div>`;
+    } else {
+      bottom = `<div class="done-footer">
+        <span class="done-date">✓ Done · ${b.doneDate}</span>
+        <span class="done-time">⏱ ${b.estTime}</span>
+      </div>`;
+    }
+    return `<div class="book-card">
+      <div class="cover-wrap"><img class="cover-img" src="${b.cover}" alt=""></div>
+      <div class="book-info">
+        <div>
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">${b.author}</div>
+          <div class="meta-pills">
+            <span class="pill rating">★ ${b.rating}</span>
+            <span class="pill">${b.pages}</span>
+            <span class="pill">${b.year}</span>
+          </div>
+          ${b.platform ? `<div class="platform-row"><span class="pill platform">${b.platform}</span></div>` : ''}
+        </div>
+        ${bottom}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.querySelectorAll('.page-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.page-btn').forEach(b => b.classList.toggle('active', b === btn));
+    currentPage = btn.dataset.page;
+    currentCategory = 'All';
+    render();
+  });
+});
+render();
+</script>
+</body>
+</html>
