@@ -81,6 +81,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.OffsetDateTime
 
 @Composable
 fun PlantCameraScreen(
@@ -112,9 +113,11 @@ fun PlantCameraScreen(
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasCameraPermission = granted
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        hasCameraPermission = grants[Manifest.permission.CAMERA] == true ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -125,16 +128,33 @@ fun PlantCameraScreen(
                 val compressed = withContext(Dispatchers.IO) {
                     runCatching { PlantImageCompressor.compressUriToJpeg(context, uri) }
                 }
+                val coords = withContext(Dispatchers.IO) {
+                    PlantLocationHelper.readExifCoordinates(context, uri)
+                } ?: PlantLocationHelper.getBestEffortLocation(context)
+                val capturedAt = OffsetDateTime.now().toString()
                 compressed
-                    .onSuccess { bytes -> viewModel.identifyPhoto(bytes) }
+                    .onSuccess { bytes ->
+                        viewModel.identifyPhoto(
+                            jpegBytes = bytes,
+                            capturedAt = capturedAt,
+                            latitude = coords?.latitude,
+                            longitude = coords?.longitude,
+                        )
+                    }
                     .onFailure { err -> viewModel.reportCaptureError(err.message ?: "无法读取所选照片") }
             }
         }
     }
 
     LaunchedEffect(Unit) {
-        if (!hasCameraPermission) {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
+        val needed = buildList {
+            if (!hasCameraPermission) add(Manifest.permission.CAMERA)
+            if (!PlantLocationHelper.hasLocationPermission(context)) {
+                add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            }
+        }
+        if (needed.isNotEmpty()) {
+            permissionLauncher.launch(needed.toTypedArray())
         }
     }
 
@@ -214,7 +234,14 @@ fun PlantCameraScreen(
                 )
                 Spacer(modifier = Modifier.height(20.dp))
                 Button(
-                    onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                    onClick = {
+                        permissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.CAMERA,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            )
+                        )
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = PlantColors.PrimaryGreen),
                 ) {
                     Text("开启相机权限")
@@ -341,8 +368,17 @@ fun PlantCameraScreen(
                                                     tempFile.delete()
                                                 }
                                             }
+                                            val coords = PlantLocationHelper.getBestEffortLocation(context)
+                                            val capturedAt = OffsetDateTime.now().toString()
                                             result
-                                                .onSuccess { bytes -> viewModel.identifyPhoto(bytes) }
+                                                .onSuccess { bytes ->
+                                                    viewModel.identifyPhoto(
+                                                        jpegBytes = bytes,
+                                                        capturedAt = capturedAt,
+                                                        latitude = coords?.latitude,
+                                                        longitude = coords?.longitude,
+                                                    )
+                                                }
                                                 .onFailure { err ->
                                                     viewModel.reportCaptureError(err.message ?: "处理照片失败")
                                                 }

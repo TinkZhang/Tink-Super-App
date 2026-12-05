@@ -116,13 +116,21 @@ class PlantViewModelTest {
             totalPhotos = 1,
             species = listOf(dandelion()),
         )
-        viewModel.identifyPhoto(byteArrayOf(1, 2, 3))
+        viewModel.identifyPhoto(
+            jpegBytes = byteArrayOf(1, 2, 3),
+            capturedAt = "2026-12-05T15:30:00+08:00",
+            latitude = 31.2304,
+            longitude = 121.4737,
+        )
         advanceUntilIdle()
 
         val idState = viewModel.uiState.value.identifyState
         assertTrue(idState is PlantIdentifyState.Result)
         assertTrue((idState as PlantIdentifyState.Result).response.isNewSpecies)
         assertEquals(1, viewModel.uiState.value.unlockedCount)
+        assertEquals("2026-12-05T15:30:00+08:00", repo.lastCapturedAt)
+        assertEquals(31.2304, repo.lastLatitude)
+        assertEquals(121.4737, repo.lastLongitude)
     }
 
     @Test
@@ -157,12 +165,23 @@ class PlantViewModelTest {
         var detail: PlantSpeciesDetailDto? = null,
         var identifyResponse: PlantIdentifyResponseDto = PlantIdentifyResponseDto(isPlant = false),
     ) : PlantRepository {
+        var lastCapturedAt: String? = null
+        var lastLatitude: Double? = null
+        var lastLongitude: Double? = null
+
         override suspend fun getPlants(): PlantDexResponseDto = dex
         override suspend fun identifyPlant(
             jpegBytes: ByteArray,
             note: String?,
             capturedAt: String?,
-        ): PlantIdentifyResponseDto = identifyResponse
+            latitude: Double?,
+            longitude: Double?,
+        ): PlantIdentifyResponseDto {
+            lastCapturedAt = capturedAt
+            lastLatitude = latitude
+            lastLongitude = longitude
+            return identifyResponse
+        }
         override suspend fun getPlantDetail(speciesId: String): PlantSpeciesDetailDto =
             detail ?: error("not found")
         override suspend fun deleteSighting(sightingId: String) = Unit

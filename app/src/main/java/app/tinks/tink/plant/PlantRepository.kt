@@ -12,6 +12,8 @@ interface PlantRepository {
         jpegBytes: ByteArray,
         note: String? = null,
         capturedAt: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null,
     ): PlantIdentifyResponseDto
     suspend fun getPlantDetail(speciesId: String): PlantSpeciesDetailDto
     suspend fun deleteSighting(sightingId: String)
@@ -28,15 +30,21 @@ class NetworkPlantRepository @Inject constructor(
         jpegBytes: ByteArray,
         note: String?,
         capturedAt: String?,
+        latitude: Double?,
+        longitude: Double?,
     ): PlantIdentifyResponseDto {
         val imageBody = jpegBytes.toRequestBody("image/jpeg".toMediaType())
         val filePart = MultipartBody.Part.createFormData("file", "plant.jpg", imageBody)
         val noteBody = note?.takeIf { it.isNotBlank() }?.toRequestBody("text/plain".toMediaType())
         val capturedBody = capturedAt?.takeIf { it.isNotBlank() }?.toRequestBody("text/plain".toMediaType())
+        val latBody = latitude?.toString()?.toRequestBody("text/plain".toMediaType())
+        val lonBody = longitude?.toString()?.toRequestBody("text/plain".toMediaType())
         return api.identifyPlant(
             file = filePart,
             note = noteBody,
             capturedAt = capturedBody,
+            latitude = latBody,
+            longitude = lonBody,
         )
     }
 

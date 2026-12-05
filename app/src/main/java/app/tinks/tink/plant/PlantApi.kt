@@ -82,6 +82,8 @@ interface PlantApi {
         @Part file: MultipartBody.Part,
         @Part("note") note: RequestBody? = null,
         @Part("captured_at") capturedAt: RequestBody? = null,
+        @Part("latitude") latitude: RequestBody? = null,
+        @Part("longitude") longitude: RequestBody? = null,
     ): PlantIdentifyResponseDto
 
     @GET("plants/{species_id}")

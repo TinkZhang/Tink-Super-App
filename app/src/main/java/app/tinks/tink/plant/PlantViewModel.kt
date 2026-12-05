@@ -117,10 +117,24 @@ class PlantViewModel @Inject constructor(
         }
     }
 
-    fun identifyPhoto(jpegBytes: ByteArray, note: String? = null) {
+    fun identifyPhoto(
+        jpegBytes: ByteArray,
+        note: String? = null,
+        capturedAt: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null,
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(identifyState = PlantIdentifyState.Identifying) }
-            runCatching { repository.identifyPlant(jpegBytes = jpegBytes, note = note) }
+            runCatching {
+                repository.identifyPlant(
+                    jpegBytes = jpegBytes,
+                    note = note,
+                    capturedAt = capturedAt,
+                    latitude = latitude,
+                    longitude = longitude,
+                )
+            }
                 .onSuccess { result ->
                     _uiState.update { it.copy(identifyState = PlantIdentifyState.Result(result)) }
                     if (result.isPlant) {
