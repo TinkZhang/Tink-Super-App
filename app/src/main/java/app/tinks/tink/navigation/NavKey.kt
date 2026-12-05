@@ -16,6 +16,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import java.util.UUID
@@ -158,7 +161,28 @@ val allTopDestinations = listOf(
     ScreenHair,
     ScreenSalesforce,
     ScreenRandom,
+    ScreenPlant,
 )
+
+data object ScreenPlant : MyNavKey {
+    override val label = "植物探险"
+    override val icon = Icons.Filled.Eco
+}
+
+data object ScreenPlantDex : MyNavKey {
+    override val label = "植物图鉴"
+    override val icon = Icons.Filled.MenuBook
+}
+
+data object ScreenPlantCamera : MyNavKey {
+    override val label = "拍照识植物"
+    override val icon = Icons.Filled.CameraAlt
+}
+
+data class ScreenPlantDetail(val speciesId: String) : MyNavKey {
+    override val label = "植物档案"
+    override val icon = Icons.Filled.Eco
+}
 
 data object ScreenRandom : MyNavKey {
     override val label = "随机"

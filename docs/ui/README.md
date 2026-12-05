@@ -157,4 +157,13 @@ Use this source index and the native release gallery to understand the implement
 | Random · wheel play | [RandomPlayScreen.kt](../../app/src/main/java/app/tinks/tink/random/RandomPlayScreen.kt) |
 | Random · coin play | [RandomPlayScreen.kt](../../app/src/main/java/app/tinks/tink/random/RandomPlayScreen.kt) |
 
-See [Weight](weight.md) for the original pilot details and Compose screenshot link.
+### 植物探险 & 植物图鉴
+
+| Screen | Compose source |
+| --- | --- |
+| 植物探险 · 主页 | [PlantScreen.kt](../../app/src/main/java/app/tinks/tink/plant/PlantScreen.kt) |
+| 植物图鉴 · 200 格收集墙 | [PlantScreen.kt](../../app/src/main/java/app/tinks/tink/plant/PlantScreen.kt) |
+| 植物探险 · CameraX 拍照识别 | [PlantCameraScreen.kt](../../app/src/main/java/app/tinks/tink/plant/PlantCameraScreen.kt) |
+| 植物档案 · 科普与实拍相册 | [PlantScreen.kt](../../app/src/main/java/app/tinks/tink/plant/PlantScreen.kt) |
+
+See [PlantDex](plant-dex.md) and [Weight](weight.md) for feature notes and Compose screenshot links.

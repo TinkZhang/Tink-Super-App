@@ -10,6 +10,9 @@ fun MyNavKey.topDestination(): MyNavKey = when (this) {
     ScreenZiGame,
     ScreenStoryList,
     is ScreenStoryDetail -> ScreenZi
+    ScreenPlantDex,
+    ScreenPlantCamera,
+    is ScreenPlantDetail -> ScreenPlant
     ScreenSettings -> ScreenSettings
     else -> this
 }

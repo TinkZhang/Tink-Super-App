@@ -86,6 +86,10 @@ import app.tinks.tink.navigation.ScreenLeeter
 import app.tinks.tink.navigation.ScreenLottery
 import app.tinks.tink.navigation.ScreenLotteryHistoryStats
 import app.tinks.tink.navigation.ScreenMerriam
+import app.tinks.tink.navigation.ScreenPlant
+import app.tinks.tink.navigation.ScreenPlantCamera
+import app.tinks.tink.navigation.ScreenPlantDetail
+import app.tinks.tink.navigation.ScreenPlantDex
 import app.tinks.tink.navigation.ScreenSalesforce
 import app.tinks.tink.navigation.ScreenSecureWeb
 import app.tinks.tink.navigation.ScreenSettings
@@ -102,6 +106,10 @@ import app.tinks.tink.navigation.ScreenYt
 import app.tinks.tink.yt.YtScreen
 import app.tinks.tink.navigation.allTopDestinations
 import app.tinks.tink.navigation.topDestination
+import app.tinks.tink.plant.PlantCameraScreen
+import app.tinks.tink.plant.PlantDetailScreen
+import app.tinks.tink.plant.PlantDexScreen
+import app.tinks.tink.plant.PlantHomeScreen
 import app.tinks.tink.salesforce.SalesforceScreen
 import app.tinks.tink.secureweb.SecureWebScreen
 import app.tinks.tink.settings.SettingsScreen
@@ -285,16 +293,16 @@ fun MyApp(
             }
         },
         drawerState = drawerState,
-        gesturesEnabled = currentKey !is ScreenSecureWeb && currentKey != ScreenRandomPlay && currentKey != ScreenZiGame
+        gesturesEnabled = currentKey !is ScreenSecureWeb && currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenPlantCamera
     ) {
         Scaffold(
             modifier = modifier.fillMaxSize(),
-            contentWindowInsets = if (currentKey == ScreenRandomPlay || currentKey == ScreenRandomWheelEditor || currentKey == ScreenZiGame) WindowInsets(0, 0, 0, 0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
+            contentWindowInsets = if (currentKey == ScreenRandomPlay || currentKey == ScreenRandomWheelEditor || currentKey == ScreenZiGame || currentKey == ScreenPlantCamera) WindowInsets(0, 0, 0, 0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
             snackbarHost = {
-                if (currentKey != ScreenRandomPlay && currentKey != ScreenZiGame) SnackbarHost(hostState = snackbarHostState)
+                if (currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenPlantCamera) SnackbarHost(hostState = snackbarHostState)
             },
             topBar = {
-                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame) {
+                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenPlantCamera) {
                     TopAppBar(
                     title = {
                         if (currentKey is ScreenLeeter) {
@@ -472,6 +480,37 @@ fun MyApp(
                             hiltViewModel(),
                             storyId = key.storyId
                         )
+                        ScreenPlant -> PlantHomeScreen(
+                            viewModel = hiltViewModel(),
+                            onOpenCamera = { backStack.add(ScreenPlantCamera) },
+                            onOpenDex = { backStack.add(ScreenPlantDex) },
+                            onOpenSpecies = { speciesId -> backStack.add(ScreenPlantDetail(speciesId)) },
+                        )
+                        ScreenPlantDex -> PlantDexScreen(
+                            viewModel = hiltViewModel(),
+                            onOpenSpecies = { speciesId -> backStack.add(ScreenPlantDetail(speciesId)) },
+                            onOpenCamera = { backStack.add(ScreenPlantCamera) },
+                        )
+                        ScreenPlantCamera -> PlantCameraScreen(
+                            viewModel = hiltViewModel(),
+                            onClose = { navigateBack() },
+                            onOpenSpeciesDetail = { speciesId ->
+                                if (backStack.lastOrNull() == ScreenPlantCamera) {
+                                    backStack.removeLast()
+                                }
+                                backStack.add(ScreenPlantDetail(speciesId))
+                            },
+                        )
+                        is ScreenPlantDetail -> PlantDetailScreen(
+                            speciesId = key.speciesId,
+                            viewModel = hiltViewModel(),
+                            onSpeciesRemoved = {
+                                if (backStack.lastOrNull() == key) {
+                                    navigateBack()
+                                }
+                            },
+                            onOpenCamera = { backStack.add(ScreenPlantCamera) },
+                        )
                     }
                 }
             }
@@ -506,4 +545,8 @@ private fun MyNavKey.drawerTestTag(): String = when (this) {
     ScreenStoryList -> "drawer_destination_story_list"
     is ScreenStoryDetail -> "drawer_destination_story_detail"
     ScreenWeightHistory -> "drawer_destination_weight_history"
+    ScreenPlant -> "drawer_destination_plant"
+    ScreenPlantDex -> "drawer_destination_plant_dex"
+    ScreenPlantCamera -> "drawer_destination_plant_camera"
+    is ScreenPlantDetail -> "drawer_destination_plant_detail"
 }

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>植物图鉴 (PlantDex) · 200 格收集图鉴 UI 原型 v2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+    background: var(--background, #f6f7f9);
+    color: var(--foreground, #171717);
+    padding: 16px;
+    line-height: 1.5;
+  }
+  .studio {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .phone-bezel {
+    width: 344px;
+    background: #14161f;
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.26), inset 0 0 0 2px #2c3147;
+    position: relative;
+  }
+  .phone-notch {
+    width: 92px; height: 18px; background: #14161f;
+    border-radius: 0 0 12px 12px;
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 40; display: flex; align-items: center; justify-content: center;
+  }
+  .phone-notch::after { content: ""; width: 36px; height: 4px; background: #2b3042; border-radius: 4px; }
+
+  .phone-screen {
+    width: 320px;
+    height: 640px;
+    border-radius: 26px;
+    overflow: hidden;
+    position: relative;
+    background: #f5faf2;
+    color: #1c2b1e;
+    user-select: none;
+  }
+  .viewport-badge {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    color: var(--muted-foreground, #64748b);
+    background: var(--muted, #e5e7eb);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* Inspector */
+  .inspector { flex: 1; min-width: 280px; max-width: 580px; display: flex; flex-direction: column; gap: 14px; }
+  .panel-card {
+    background: var(--card, #fff); color: var(--card-foreground, #171717);
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 12px);
+    padding: 14px 16px;
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .status-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+  }
+  .state-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .state-btn {
+    appearance: none; border: 1px solid var(--border, #cbd5e1);
+    background: var(--background, #f8fafc); color: var(--foreground, #1e293b);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 600;
+    text-align: left; cursor: pointer;
+  }
+  .state-btn:hover { background: var(--accent, #e2e8f0); color: var(--accent-foreground, #0f172a); }
+  .state-btn.active { background: var(--primary, #2563eb); color: var(--primary-foreground, #fff); border-color: var(--primary, #2563eb); }
+  .hint-list {
+    font-size: 12px; color: var(--muted-foreground, #475569);
+    padding-left: 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .hint-list strong { color: var(--foreground, #0f172a); }
+
+  /* ==================== SCREENS ==================== */
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; background: #f5faf2; }
+  .screen.active { display: flex; }
+
+  .topbar {
+    height: 58px; padding: 22px 12px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f5faf2; flex-shrink: 0; border-bottom: 1px solid #e3efe0;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #1b3a24; }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 18px; color: #2d5a3b; cursor: pointer;
+  }
+
+  /* ---- SCREEN 1: HOME (No Dex Grid!) ---- */
+  .home-body {
+    flex: 1; overflow-y: auto; padding: 12px 14px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .explorer-card {
+    background: linear-gradient(135deg, #246a3b 0%, #43a05f 100%);
+    color: #fff; border-radius: 22px; padding: 16px;
+    box-shadow: 0 8px 20px rgba(36, 106, 59, 0.24);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .explorer-top { display: flex; justify-content: space-between; align-items: center; }
+  .rank-pill {
+    background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35);
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .explorer-nums { display: flex; align-items: baseline; gap: 16px; }
+  .num-big { font-size: 32px; font-weight: 900; line-height: 1; }
+  .num-sub { font-size: 12px; opacity: 0.9; }
+  .exp-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.24); overflow: hidden; }
+  .exp-fill { height: 100%; width: 6%; min-width: 14px; border-radius: 999px; background: #fde047; }
+
+  .big-cam-cta {
+    width: 100%; border: none; border-radius: 20px; padding: 18px 16px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: #fff; cursor: pointer;
+    box-shadow: 0 8px 18px rgba(22, 163, 74, 0.30);
+    display: flex; align-items: center; justify-content: space-between;
+    text-align: left;
+  }
+  .big-cam-cta:active { transform: scale(0.98); }
+  .big-cam-left { display: flex; align-items: center; gap: 12px; }
+  .big-cam-icon {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: rgba(255,255,255,0.22);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+
+  .dex-entry-card {
+    background: #ffffff; border: 1px solid #d7ead5; border-radius: 20px;
+    padding: 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(27, 58, 36, 0.07);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dex-entry-head { display: flex; justify-content: space-between; align-items: center; }
+  .dex-entry-title { font-size: 15px; font-weight: 800; color: #1b3a24; }
+  .dex-entry-count {
+    background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .dex-mini-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .mini-slot {
+    aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+    background: #edf3ec; border: 1px solid #dce8da;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mini-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mini-slot.locked { background: #e8ede8; }
+
+  .recent-card {
+    background: #ffffff; border: 1px solid #e2eee0; border-radius: 18px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .recent-row {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .recent-thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #e8f5e6; flex-shrink: 0; }
+
+  /* ---- SCREEN 2: 200-SLOT PLANTDEX PAGE ---- */
+  .dex-filter-bar {
+    padding: 8px 12px; display: flex; gap: 6px; background: #f5faf2; flex-shrink: 0;
+  }
+  .f-chip {
+    flex: 1; border: 1px solid #cfe3cd; background: #ffffff; color: #3c5d46;
+    border-radius: 999px; padding: 5px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .f-chip.active { background: #22c55e; border-color: #16a34a; color: #ffffff; }
+
+  .dex-scroll {
+    flex: 1; overflow-y: auto; padding: 6px 10px 24px;
+  }
+  .dex-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .dex-slot {
+    background: #ffffff;
+    border: 1px solid #d5e8d4;
+    border-radius: 12px;
+    padding: 5px 4px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(27, 58, 36, 0.06);
+  }
+  .dex-slot.locked {
+    background: #ecefeb;
+    border: 1px dashed #cfd6ce;
+    box-shadow: none;
+    cursor: default;
+  }
+  .slot-num {
+    font-size: 9px; font-weight: 800; color: #6b8772;
+    font-family: ui-monospace, monospace;
+    align-self: flex-start; padding-left: 2px;
+  }
+  .dex-slot.locked .slot-num { color: #9aa59c; }
+
+  .slot-art {
+    width: 52px; height: 52px; border-radius: 10px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slot-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slot-name {
+    font-size: 11px; font-weight: 800; color: #1b3a24;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .dex-slot.locked .slot-name { color: #9ca3af; font-weight: 700; }
+  .slot-count {
+    position: absolute; top: 4px; right: 4px;
+    background: #1b3a24; color: #fde047;
+    font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 999px;
+  }
+
+  /* ---- SCREEN 3: CAMERAX ---- */
+  .cam-screen { background: #0c1710; color: #fff; }
+  .cam-viewport {
+    flex: 1; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #2d6a4f 0%, #1b4332 50%, #0b1c14 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cam-top-bar {
+    position: absolute; top: 24px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 10;
+  }
+  .cam-pill-btn {
+    background: rgba(0,0,0,0.48); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .viewfinder-box { width: 220px; height: 220px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .vf-corner { position: absolute; width: 28px; height: 28px; border-color: #86efac; border-style: solid; }
+  .vf-tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-radius: 10px 0 0 0; }
+  .vf-tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-radius: 0 10px 0 0; }
+  .vf-bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 10px; }
+  .vf-br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-radius: 0 0 10px 0; }
+  .cam-hint-bubble {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.62); color: #dcfce7;
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .cam-controls {
+    height: 124px; background: #0c1710;
+    display: flex; align-items: center; justify-content: space-around; padding: 0 24px 12px;
+  }
+  .shutter-outer { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #86efac; padding: 5px; background: transparent; cursor: pointer; }
+  .shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .cam-side-btn {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .scan-line {
+    position: absolute; left: 10px; right: 10px; height: 4px;
+    background: #4ade80; box-shadow: 0 0 14px #4ade80;
+    animation: scanMove 1.6s infinite ease-in-out;
+  }
+  @keyframes scanMove { 0%, 100% { top: 14px; } 50% { top: 200px; } }
+
+  /* Result Sheet */
+  .result-backdrop {
+    position: absolute; inset: 0; background: rgba(12, 23, 16, 0.72);
+    display: none; align-items: flex-end; justify-content: center; z-index: 30;
+  }
+  .result-sheet {
+    width: 100%; background: #fff; color: #1c2b1e;
+    border-radius: 26px 26px 0 0; padding: 16px 16px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .unlock-badge {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    background: #fef08a; color: #854d0e; font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .res-head { display: flex; gap: 12px; align-items: center; }
+  .res-photo { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; flex-shrink: 0; border: 2px solid #dcfce7; }
+  .speak-btn {
+    border: none; background: #dcfce7; color: #15803d;
+    border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .fun-fact {
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;
+    padding: 10px 12px; font-size: 12px; color: #1e3a28; line-height: 1.5;
+  }
+  .primary-btn { width: 100%; border: none; border-radius: 14px; padding: 11px; background: #22c55e; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .ghost-btn { width: 100%; border: 1px solid #cbd5e1; border-radius: 14px; padding: 9px; background: #f8fafc; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  /* ---- SCREEN 4: DETAIL (Standard Art Hero + User Real Photos) ---- */
+  .detail-body { flex: 1; overflow-y: auto; padding-bottom: 24px; background: #f5faf2; }
+  .detail-hero {
+    position: relative; height: 190px;
+    background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-hero img { width: 144px; height: 144px; border-radius: 22px; object-fit: cover; box-shadow: 0 10px 24px rgba(27, 58, 36, 0.16); }
+  .detail-back {
+    position: absolute; top: 26px; left: 12px;
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: rgba(27, 58, 36, 0.72); color: #fff; font-size: 16px; cursor: pointer;
+  }
+  .std-art-tag {
+    position: absolute; top: 28px; right: 12px;
+    background: rgba(255,255,255,0.88); color: #166534;
+    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  }
+  .detail-content { padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .detail-card {
+    background: #fff; border-radius: 16px; padding: 12px 14px;
+    border: 1px solid #dfeedd; display: flex; flex-direction: column; gap: 6px;
+  }
+  .section-h { font-size: 13px; font-weight: 800; color: #1b3a24; display: flex; justify-content: space-between; align-items: center; }
+  .album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .album-item { border-radius: 12px; overflow: hidden; background: #e8f5e6; position: relative; aspect-ratio: 1 / 1; }
+  .album-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .album-date {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.72));
+    color: #fff; font-size: 9px; font-weight: 700; padding: 8px 5px 3px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="studio">
+  <div class="phone-col">
+    <div class="phone-bezel">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- 1. 植物主页（不含图鉴网格，简洁聚焦） -->
+        <div class="screen active" id="scr-home">
+          <div class="topbar">
+            <div class="topbar-left"><button class="icon-btn" type="button">☰</button><span>🌿 植物探险</span></div>
+            <span style="font-size:11px;font-weight:700;color:#2e7d47;">#001 ~ #200</span>
+          </div>
+          <div class="home-body">
+            <div class="explorer-card">
+              <div class="explorer-top">
+                <span style="font-size:12px;font-weight:700;">小小植物探险家</span>
+                <span class="rank-pill">🌱 森林小侦探</span>
+              </div>
+              <div class="explorer-nums">
+                <div><span class="num-big">4</span> <span class="num-sub">/ 200 种</span></div>
+                <div><span class="num-big">9</span> <span class="num-sub">张实拍</span></div>
+              </div>
+              <div class="exp-track"><div class="exp-fill"></div></div>
+              <div style="font-size:10px;opacity:0.9;">已点亮 4 个图鉴位置，继续出门寻找新植物吧！</div>
+            </div>
+
+            <button class="big-cam-cta" id="btnHomeCamera" type="button">
+              <div class="big-cam-left">
+                <div class="big-cam-icon">📷</div>
+                <div>
+                  <div style="font-size:17px;font-weight:900;">拍照识植物</div>
+                  <div style="font-size:11px;opacity:0.92;">CameraX 拍摄 · 马上点亮新图鉴</div>
+                </div>
+              </div>
+              <span style="font-size:18px;font-weight:900;">›</span>
+            </button>
+
+            <div class="dex-entry-card" id="btnHomeOpenDex">
+              <div class="dex-entry-head">
+                <span class="dex-entry-title">📖 打开植物图鉴</span>
+                <span class="dex-entry-count">已点亮 4 / 200 ›</span>
+              </div>
+              <div class="dex-mini-strip" id="homeMiniStrip"></div>
+            </div>
+
+            <div class="recent-card">
+              <div class="section-h"><span>🕒 最近发现</span><span style="font-size:11px;color:#5c7a64;">点击看详情</span></div>
+              <div id="recentList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 独立 200 格植物图鉴页 -->
+        <div class="screen" id="scr-dex">
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="icon-btn" id="btnDexBack" type="button">←</button>
+              <span>📖 植物图鉴</span>
+            </div>
+            <span style="font-size:11px;font-weight:800;color:#15803d;">4 / 200</span>
+          </div>
+          <div class="dex-filter-bar" id="dexFilterBar">
+            <button class="f-chip active" data-filter="all" type="button">全部 (200)</button>
+            <button class="f-chip" data-filter="unlocked" type="button">已点亮 (4)</button>
+            <button class="f-chip" data-filter="locked" type="button">未解锁 (196)</button>
+          </div>
+          <div class="dex-scroll">
+            <div class="dex-grid-4" id="dexGrid200"></div>
+          </div>
+        </div>
+
+        <!-- 3. CameraX 拍照取景页 -->
+        <div class="screen cam-screen" id="scr-camera">
+          <div class="cam-viewport">
+            <div class="cam-top-bar">
+              <button class="cam-pill-btn" id="btnCamClose" type="button">✕ 返回</button>
+              <button class="cam-pill-btn" id="btnFlash" type="button">⚡ 闪光灯: 关</button>
+            </div>
+            <div class="viewfinder-box">
+              <div class="vf-corner vf-tl"></div>
+              <div class="vf-corner vf-tr"></div>
+              <div class="vf-corner vf-bl"></div>
+              <div class="vf-corner vf-br"></div>
+              <img id="camPreviewImg" style="width:180px;height:180px;border-radius:16px;object-fit:cover;" alt="">
+              <div class="scan-line" id="scanLine" style="display:none;"></div>
+            </div>
+            <div class="cam-hint-bubble" id="camHintText">把植物放进绿框里，点下面拍照！</div>
+          </div>
+          <div class="cam-controls">
+            <button class="cam-side-btn" type="button" title="从相册选择">🖼</button>
+            <button class="shutter-outer" id="btnShutter" type="button"><div class="shutter-inner">📷</div></button>
+            <div style="width:46px;"></div>
+          </div>
+          <div class="result-backdrop" id="resultOverlay">
+            <div class="result-sheet" id="resultSheetContent"></div>
+          </div>
+        </div>
+
+        <!-- 4. 植物详情（标准图鉴主图 + 用户历次实拍相册） -->
+        <div class="screen" id="scr-detail">
+          <div class="detail-body" id="detailBody"></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="viewport-badge">320 × 640 Portrait · 200 格收集图鉴原型 v2</div>
+  </div>
+
+  <!-- RIGHT INSPECTOR -->
+  <div class="inspector">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>页面与状态切换</span>
+        <span class="status-pill">v2 · Ready for Review</span>
+      </div>
+      <div class="state-grid">
+        <button class="state-btn active" data-goto="home" type="button">1. 植物主页 (无图鉴网格)</button>
+        <button class="state-btn" data-goto="dex" type="button">2. 独立 200 格植物图鉴 (可滚动)</button>
+        <button class="state-btn" data-goto="camera" type="button">3. CameraX 拍照取景页</button>
+        <button class="state-btn" data-goto="res-new" type="button">4. 识别结果：点亮 #005</button>
+        <button class="state-btn" data-goto="detail" type="button">5. 详情：标准图 + 我的实拍相册</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title"><span>v2 核心设计升级</span></div>
+      <ul class="hint-list">
+        <li><strong>主页与图鉴完全分离</strong>：主页只放「探险家进度」「📷 拍照识植物」「📖 打开植物图鉴 (4/200)」和最近发现，清爽不拥挤。</li>
+        <li><strong>独立 200 格图鉴（4 列紧凑网格）</strong>：切到「2. 独立 200 格植物图鉴」可真实滚动浏览 <strong>#001 ~ #200</strong> 全部 200 个槽位！未解锁位置以柔和灰色植物剪影 + <code>???</code> 展示，充满“慢慢集齐图鉴”的快乐。</li>
+        <li><strong>标准化图鉴主图 vs 用户实拍相册</strong>：图鉴网格和详情顶部使用 <strong>AI/网络生成的统一风格标准植物插画</strong>（整洁美观），用户每次用手机拍的照片压缩后单独保存在 Supabase，全部展示在详情页下方的<strong>「我的实拍相册」</strong>里！</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVG_GINKGO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><rect width='160' height='160' fill='%23fef9c3'/><path d='M80 132 L80 92 M80 92 C44 88 34 44 70 36 C76 50 84 50 90 36 C126 44 116 88 80 92 Z' fill='%23eab308' stroke='%23a16207' stroke-width='4'/></svg>";
+const SVG_ROSE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><rect width='160' height='160' fill='%23ffe4e6'/><path d='M80 140 L80 88' stroke='%2316a34a' stroke-width='6' stroke-linecap='round'/><circle cx='80' cy='66' r='32' fill='%23f43f5e'/><circle cx='80' cy='64' r='20' fill='%23fb7185'/><circle cx='80' cy='62' r='10' fill='%23fda4af'/></svg>";
+const SVG_SUNFLOWER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><rect width='160' height='160' fill='%23ecfccb'/><g fill='%23facc15' stroke='%23ca8a04' stroke-width='2'><circle cx='80' cy='38' r='13'/><circle cx='80' cy='122' r='13'/><circle cx='38' cy='80' r='13'/><circle cx='122' cy='80' r='13'/><circle cx='50' cy='50' r='13'/><circle cx='110' cy='50' r='13'/><circle cx='50' cy='110' r='13'/><circle cx='110' cy='110' r='13'/></g><circle cx='80' cy='80' r='27' fill='%2378350f'/></svg>";
+const SVG_MONSTERA = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><rect width='160' height='160' fill='%23dcfce7'/><path d='M80 136 L80 96 M80 32 C120 36 130 92 80 114 C30 92 40 36 80 32 Z' fill='%2315803d'/><rect x='92' y='58' width='20' height='6' rx='3' fill='%23dcfce7'/><rect x='48' y='70' width='20' height='6' rx='3' fill='%23dcfce7'/></svg>";
+const SVG_REAL_PHOTO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><rect width='160' height='160' fill='%233b5249'/><circle cx='34' cy='32' r='22' fill='%23a3b18a' opacity='0.35'/><path d='M80 136 L80 90 M80 90 C46 86 38 46 72 38 C78 52 82 52 88 38 C122 46 114 86 80 90 Z' fill='%23f59e0b' stroke='%2392400e' stroke-width='3'/><text x='80' y='150' text-anchor='middle' fill='%23d8f3dc' font-size='11' font-family='sans-serif'>实拍原图</text></svg>";
+
+// 4 varied grey plant silhouette placeholders for locked slots (#005 ~ #200)
+const SILHOUETTES = [
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 84 L50 54 M50 54 C26 52 24 22 50 18 C76 22 74 52 50 54 Z' fill='%23c5ccc6' stroke='%23b5beb6' stroke-width='3'/></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 86 L50 50' stroke='%23bcc4bd' stroke-width='6' stroke-linecap='round'/><circle cx='50' cy='38' r='20' fill='%23c5ccc6'/><circle cx='35' cy='46' r='12' fill='%23c5ccc6'/><circle cx='65' cy='46' r='12' fill='%23c5ccc6'/></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 84 L50 48 M50 64 C32 62 28 46 38 42 M50 58 C68 56 72 40 62 36' stroke='%23bcc4bd' stroke-width='6' fill='none' stroke-linecap='round'/><circle cx='50' cy='32' r='14' fill='%23c5ccc6'/></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23c5ccc6'><circle cx='50' cy='26' r='11'/><circle cx='50' cy='62' r='11'/><circle cx='32' cy='44' r='11'/><circle cx='68' cy='44' r='11'/></g><circle cx='50' cy='44' r='12' fill='%23b2bbb3'/></svg>"
+];
+
+const UNLOCKED = [
+  {
+    slot: 1, name: "银杏", pinyin: "yín xìng", latin: "Ginkgo biloba", family: "银杏科",
+    count: 3, stdImg: SVG_GINKGO,
+    desc: "银杏是非常古老的大树，早在恐龙时代就存在啦！秋天它的叶子会变成亮闪闪的金黄色。",
+    secret: "银杏叶子长得像一把金色的小扇子，风一吹就像蝴蝶在飞舞！",
+    photos: [
+      { img: SVG_REAL_PHOTO, date: "12-05" },
+      { img: SVG_REAL_PHOTO, date: "11-28" },
+      { img: SVG_REAL_PHOTO, date: "11-10" }
+    ]
+  },
+  {
+    slot: 2, name: "月季", pinyin: "yuè jì", latin: "Rosa chinensis", family: "蔷薇科",
+    count: 2, stdImg: SVG_ROSE,
+    desc: "月季被称为“花中皇后”，只要阳光充足，几乎每个月都能开出香香的花朵。",
+    secret: "茎上有小小的刺，那是保护自己不被小动物啃咬的“小铠甲”哦！",
+    photos: [{ img: SVG_REAL_PHOTO, date: "12-02" }, { img: SVG_REAL_PHOTO, date: "11-18" }]
+  },
+  {
+    slot: 3, name: "向日葵", pinyin: "xiàng rì kuí", latin: "Helianthus annuus", family: "菊科",
+    count: 3, stdImg: SVG_SUNFLOWER,
+    desc: "向日葵长着一张金黄色的大笑脸，里面藏着排得整整齐齐的葵花籽。",
+    secret: "小向日葵白天会跟着太阳公公慢慢转头哦！",
+    photos: [{ img: SVG_REAL_PHOTO, date: "11-22" }, { img: SVG_REAL_PHOTO, date: "10-30" }, { img: SVG_REAL_PHOTO, date: "10-12" }]
+  },
+  {
+    slot: 4, name: "龟背竹", pinyin: "guī bèi zhú", latin: "Monstera deliciosa", family: "天南星科",
+    count: 1, stdImg: SVG_MONSTERA,
+    desc: "宽宽大大的绿叶子像小乌龟的背壳一样可爱。",
+    secret: "叶子上天生带着小孔，这样大风吹过时叶子不会被撕破！",
+    photos: [{ img: SVG_REAL_PHOTO, date: "11-05" }]
+  }
+];
+
+const TOTAL_SLOTS = 200;
+let currentFilter = 'all';
+
+const screens = {
+  home: document.getElementById('scr-home'),
+  dex: document.getElementById('scr-dex'),
+  camera: document.getElementById('scr-camera'),
+  detail: document.getElementById('scr-detail')
+};
+const resultOverlay = document.getElementById('resultOverlay');
+const resultSheetContent = document.getElementById('resultSheetContent');
+const scanLine = document.getElementById('scanLine');
+const camHintText = document.getElementById('camHintText');
+document.getElementById('camPreviewImg').src = SVG_REAL_PHOTO;
+
+function showScreen(name, btnKey) {
+  Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
+  document.querySelectorAll('.state-btn').forEach(b => b.classList.toggle('active', b.dataset.goto === (btnKey || name)));
+}
+
+function renderHome() {
+  // Mini preview strip of 4 unlocked + 1 grey locked placeholder
+  const strip = document.getElementById('homeMiniStrip');
+  strip.innerHTML = UNLOCKED.map(p => `<div class="mini-slot"><img src="${p.stdImg}" alt=""></div>`).join('') +
+    `<div class="mini-slot locked"><img src="${SILHOUETTES[0]}" alt="" style="width:70%;height:70%;"></div>`;
+
+  // Recent discoveries
+  document.getElementById('recentList').innerHTML = UNLOCKED.slice(0, 2).map(p => `
+    <div class="recent-row" data-slot="${p.slot}">
+      <img class="recent-thumb" src="${p.stdImg}" alt="">
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:800;color:#1b3a24;">#${String(p.slot).padStart(3,'0')} ${p.name} <span style="font-size:10px;color:#5c7a64;font-weight:600;">${p.pinyin}</span></div>
+        <div style="font-size:11px;color:#6b8772;">最近拍摄 ${p.photos[0].date} · 已拍 ${p.count} 张</div>
+      </div>
+      <span style="color:#86a88e;font-weight:800;">›</span>
+    </div>
+  `).join('');
+  document.querySelectorAll('.recent-row').forEach(r => {
+    r.onclick = () => openDetail(Number(r.dataset.slot));
+  });
+}
+
+function renderDex200() {
+  const grid = document.getElementById('dexGrid200');
+  const html = [];
+  for (let i = 1; i <= TOTAL_SLOTS; i++) {
+    const found = UNLOCKED.find(u => u.slot === i);
+    if (currentFilter === 'unlocked' && !found) continue;
+    if (currentFilter === 'locked' && found) continue;
+
+    const numStr = '#' + String(i).padStart(3, '0');
+    if (found) {
+      html.push(`
+        <div class="dex-slot" data-slot="${found.slot}">
+          <span class="slot-num">${numStr}</span>
+          <span class="slot-count">×${found.count}</span>
+          <div class="slot-art"><img src="${found.stdImg}" alt=""></div>
+          <div class="slot-name">${found.name}</div>
+        </div>
+      `);
+    } else {
+      const sil = SILHOUETTES[i % SILHOUETTES.length];
+      html.push(`
+        <div class="dex-slot locked">
+          <span class="slot-num">${numStr}</span>
+          <div class="slot-art"><img src="${sil}" alt=""></div>
+          <div class="slot-name">???</div>
+        </div>
+      `);
+    }
+  }
+  grid.innerHTML = html.join('');
+  grid.querySelectorAll('.dex-slot:not(.locked)').forEach(el => {
+    el.onclick = () => openDetail(Number(el.dataset.slot));
+  });
+}
+
+function openDetail(slot) {
+  const p = UNLOCKED.find(u => u.slot === slot) || UNLOCKED[0];
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-hero">
+      <img src="${p.stdImg}" alt="">
+      <button class="detail-back" id="btnDetailBack" type="button">←</button>
+      <span class="std-art-tag">标准图鉴主图 · #${String(p.slot).padStart(3,'0')}</span>
+    </div>
+    <div class="detail-content">
+      <div class="detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:12px;color:#5c7a64;font-weight:600;">${p.pinyin}</div>
+            <div style="font-size:22px;font-weight:900;color:#1b3a24;">${p.name}</div>
+            <div style="font-size:11px;color:#5c7a64;">${p.family} · <i>${p.latin}</i></div>
+          </div>
+          <button class="speak-btn" type="button" onclick="this.textContent='🔊 朗读中...'">🔊 听一听</button>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="section-h"><span>🌿 认识它</span></div>
+        <div style="font-size:13px;color:#27422f;">${p.desc}</div>
+        <div class="fun-fact"><strong>✨ 小秘密：</strong>${p.secret}</div>
+      </div>
+
+      <div class="detail-card">
+        <div class="section-h">
+          <span>📸 我的实拍相册</span>
+          <span style="font-size:11px;color:#15803d;">共保留 ${p.photos.length} 张</span>
+        </div>
+        <div class="album-grid">
+          ${p.photos.map(ph => `
+            <div class="album-item">
+              <img src="${ph.img}" alt="">
+              <div class="album-date">${ph.date}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('btnDetailBack').onclick = () => showScreen('dex', 'dex');
+  showScreen('detail', 'detail');
+}
+
+function showCamera(mode) {
+  showScreen('camera', mode === 'idle' ? 'camera' : mode);
+  scanLine.style.display = mode === 'identifying' ? 'block' : 'none';
+  camHintText.textContent = mode === 'identifying'
+    ? '🔍 正在识别并生成标准图鉴插画…'
+    : '把植物放进绿框里，点下面拍照！';
+
+  if (mode === 'res-new') {
+    resultOverlay.style.display = 'flex';
+    resultSheetContent.innerHTML = `
+      <span class="unlock-badge">🎉 点亮图鉴 #005 · 新植物解锁！</span>
+      <div class="res-head">
+        <img class="res-photo" src="${SVG_SUNFLOWER}" alt="">
+        <div style="flex:1;">
+          <div style="font-size:11px;color:#5c7a64;font-weight:600;">xiàng rì kuí</div>
+          <div style="font-size:20px;font-weight:900;color:#1b3a24;">向日葵</div>
+          <div style="font-size:11px;color:#5c7a64;">已生成标准图鉴图，实拍图已存入相册</div>
+        </div>
+        <button class="speak-btn" type="button" onclick="this.textContent='🔊 朗读中...'">🔊 听一听</button>
+      </div>
+      <div class="fun-fact"><strong>✨ 小秘密：</strong>小向日葵白天会跟着太阳公公慢慢转头哦！</div>
+      <button class="primary-btn" id="btnGoDexFromRes" type="button">去 200 格图鉴看看</button>
+      <button class="ghost-btn" id="btnAgainFromRes" type="button">继续拍下一棵</button>
+    `;
+    document.getElementById('btnGoDexFromRes').onclick = () => { resultOverlay.style.display = 'none'; showScreen('dex', 'dex'); };
+    document.getElementById('btnAgainFromRes').onclick = () => showCamera('idle');
+  } else {
+    resultOverlay.style.display = 'none';
+  }
+}
+
+document.getElementById('btnHomeCamera').onclick = () => showCamera('idle');
+document.getElementById('btnHomeOpenDex').onclick = () => showScreen('dex', 'dex');
+document.getElementById('btnDexBack').onclick = () => showScreen('home', 'home');
+document.getElementById('btnCamClose').onclick = () => showScreen('home', 'home');
+document.getElementById('btnShutter').onclick = () => {
+  showCamera('identifying');
+  setTimeout(() => showCamera('res-new'), 850);
+};
+let flashOn = false;
+document.getElementById('btnFlash').onclick = () => {
+  flashOn = !flashOn;
+  document.getElementById('btnFlash').textContent = flashOn ? '⚡ 闪光灯: 开' : '⚡ 闪光灯: 关';
+};
+
+document.querySelectorAll('#dexFilterBar .f-chip').forEach(btn => {
+  btn.onclick = () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('#dexFilterBar .f-chip').forEach(b => b.classList.toggle('active', b === btn));
+    renderDex200();
+  };
+});
+
+document.querySelectorAll('.state-btn').forEach(btn => {
+  btn.onclick = () => {
+    const k = btn.dataset.goto;
+    if (k === 'home') showScreen('home', 'home');
+    else if (k === 'dex') showScreen('dex', 'dex');
+    else if (k === 'detail') openDetail(1);
+    else if (k === 'camera') showCamera('idle');
+    else showCamera(k);
+  };
+});
+
+renderHome();
+renderDex200();
+</script>
+</body>
+</html>

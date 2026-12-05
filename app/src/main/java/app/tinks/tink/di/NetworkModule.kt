@@ -8,6 +8,9 @@ import app.tinks.tink.haircut.HaircutApi
 import app.tinks.tink.leetkeeper.LeetKeeperApi
 import app.tinks.tink.lottery.LotteryApi
 import app.tinks.tink.merriam.network.MerriamApi
+import app.tinks.tink.plant.NetworkPlantRepository
+import app.tinks.tink.plant.PlantApi
+import app.tinks.tink.plant.PlantRepository
 import app.tinks.tink.salesforce.SalesforceApi
 import app.tinks.tink.settings.ApiEnvironment
 import app.tinks.tink.settings.AppEnvironmentRepository
@@ -26,6 +29,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -180,4 +184,23 @@ object NetworkModule {
     @Singleton
     fun provideSalesforceApi(retrofit: Retrofit): SalesforceApi =
         retrofit.create(SalesforceApi::class.java)
+
+    @Provides
+    @Singleton
+    fun providePlantApi(retrofit: Retrofit, okHttpClient: OkHttpClient): PlantApi {
+        val client = okHttpClient.newBuilder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .apply {
+                interceptors().removeAll { it is HttpLoggingInterceptor }
+            }
+            .build()
+        return retrofit.newBuilder().client(client).build().create(PlantApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun providePlantRepository(api: PlantApi): PlantRepository =
+        NetworkPlantRepository(api)
 }

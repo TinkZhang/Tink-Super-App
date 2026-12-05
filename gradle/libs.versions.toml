@@ -42,6 +42,8 @@ retrofit = "3.0.0"
 okhttp = "5.4.0"
 sherpaOnnx = "2.0.3"
 pinyin4j = "2.5.1"
+camerax = "1.4.2"
+exifinterface = "1.4.1"
 
 [libraries]
 mlkit-digital-ink = { module = "com.google.mlkit:digital-ink-recognition", version.ref = "mlkitDigitalInk" }
@@ -103,6 +105,11 @@ coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose"
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "screenshot" }
 pinyin4j = { module = "com.belerweb:pinyin4j", version.ref = "pinyin4j" }
+androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 
 
 [plugins]

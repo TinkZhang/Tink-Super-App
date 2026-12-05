@@ -9,7 +9,7 @@ class NavigationHierarchyTest {
         assertEquals(
             listOf(
                 "Home", "体重", "ReadKeeper", "YT", "Lottery", "DiaryLoom", "Time", "M-W Builder", "识字",
-                "Baidu", "Connect", "LeetKeeper", "理发", "Salesforce", "随机",
+                "Baidu", "Connect", "LeetKeeper", "理发", "Salesforce", "随机", "植物探险",
             ),
             allTopDestinations.map(MyNavKey::label),
         )
@@ -55,5 +55,13 @@ class NavigationHierarchyTest {
         assertEquals(ScreenZi, ScreenWrittenZi.topDestination())
         assertEquals(ScreenZi, ScreenZiHandwriting("test-board").topDestination())
         assertEquals(ScreenZi, ScreenZiGame.topDestination())
+    }
+
+    @Test
+    fun topDestination_mapsAllPlantScreensToPlant() {
+        assertEquals(ScreenPlant, ScreenPlant.topDestination())
+        assertEquals(ScreenPlant, ScreenPlantDex.topDestination())
+        assertEquals(ScreenPlant, ScreenPlantCamera.topDestination())
+        assertEquals(ScreenPlant, ScreenPlantDetail("species-1").topDestination())
     }
 }
