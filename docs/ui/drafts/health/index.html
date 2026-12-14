@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health 健康模块 · Material You 极简图标版 v2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, "Roboto", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif);
+    background: var(--background, #f3f6f5);
+    color: var(--foreground, #171d1b);
+    line-height: 1.4;
+  }
+
+  .studio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .phone-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .inspector-col {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel {
+    background: var(--card, #ffffff);
+    color: var(--card-foreground, #171d1b);
+    border: 1px solid var(--border, #dce4e1);
+    border-radius: var(--radius, 14px);
+    padding: 16px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .ctrl-row:last-child { margin-bottom: 0; }
+  .ctrl-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border, #cbd5d2);
+    background: var(--secondary, #eef3f1);
+    color: var(--secondary-foreground, #171d1b);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ctrl-btn:hover { background: var(--accent, #dbe9e5); color: var(--accent-foreground, #003731); }
+  .ctrl-btn.active { background: #008777; border-color: #008777; color: #fff; }
+  .diff-list {
+    padding-left: 16px;
+    display: grid;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--muted-foreground, #4a5753);
+  }
+  .diff-list strong { color: var(--foreground, #171d1b); }
+
+  /* Phone Frame */
+  .bezel {
+    background: #141817;
+    border-radius: 38px;
+    padding: 11px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.22), inset 0 0 0 1.5px #2d3533;
+    position: relative;
+  }
+  .cam-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #090b0a; border: 1.5px solid #28302e;
+    position: absolute; top: 19px; left: 50%; transform: translateX(-50%);
+    z-index: 40;
+  }
+
+  /* Material You Scoped Palette (Tink Teal Seed #008777) */
+  .m3-phone {
+    --m3-surface: #f4fbf8;
+    --m3-surface-low: #edf5f2;
+    --m3-surface-container: #e6efec;
+    --m3-surface-high: #e0e9e6;
+    --m3-surface-highest: #dae3e0;
+    --m3-surface-lowest: #ffffff;
+    --m3-on-surface: #161d1b;
+    --m3-on-surface-var: #47534f;
+    --m3-outline: #6f7976;
+    --m3-outline-var: #c4cfcb;
+    --m3-primary: #006b5e;
+    --m3-on-primary: #ffffff;
+    --m3-primary-container: #a0f2e3;
+    --m3-on-primary-container: #00201b;
+    --m3-secondary-container: #cde8e1;
+    --m3-on-secondary-container: #06201c;
+    --m3-tertiary: #426277;
+    --m3-tertiary-container: #c7e7ff;
+    --m3-on-tertiary-container: #001e2e;
+    --m3-error: #ba1a1a;
+    --m3-on-error: #ffffff;
+    --m3-error-container: #ffdad6;
+    --m3-on-error-container: #410002;
+    --m3-gh-0: #d9e4e1;
+    --m3-gh-1: #9be0d2;
+    --m3-gh-2: #39b8a5;
+    --m3-gh-3: #006b5e;
+    --m3-diet-clean: #4cb5a2;
+    --m3-diet-fail: #e15249;
+
+    width: 360px;
+    height: 740px;
+    border-radius: 27px;
+    overflow: hidden;
+    background: var(--m3-surface);
+    color: var(--m3-on-surface);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: width 0.2s, height 0.2s, background 0.2s;
+  }
+  .m3-phone.compact { width: 320px; height: 640px; }
+  .m3-phone.dark {
+    --m3-surface: #0e1513;
+    --m3-surface-low: #151d1b;
+    --m3-surface-container: #1b2321;
+    --m3-surface-high: #242d2b;
+    --m3-surface-highest: #2e3735;
+    --m3-surface-lowest: #0a100e;
+    --m3-on-surface: #dde5e2;
+    --m3-on-surface-var: #b4c0bc;
+    --m3-outline: #86928e;
+    --m3-outline-var: #3b4643;
+    --m3-primary: #82d5c6;
+    --m3-on-primary: #003730;
+    --m3-primary-container: #005046;
+    --m3-on-primary-container: #a0f2e3;
+    --m3-secondary-container: #314b46;
+    --m3-on-secondary-container: #cde8e1;
+    --m3-tertiary: #aacbe3;
+    --m3-tertiary-container: #29495e;
+    --m3-on-tertiary-container: #c7e7ff;
+    --m3-error: #ffb4ab;
+    --m3-on-error: #690005;
+    --m3-error-container: #93000a;
+    --m3-on-error-container: #ffdad6;
+    --m3-gh-0: #222c2a;
+    --m3-gh-1: #0b4c43;
+    --m3-gh-2: #198979;
+    --m3-gh-3: #82d5c6;
+    --m3-diet-clean: #46b5a2;
+    --m3-diet-fail: #ff7b72;
+  }
+  .m3-phone.warm {
+    --m3-primary: #8f4c33;
+    --m3-primary-container: #ffdbce;
+    --m3-on-primary-container: #380d00;
+    --m3-secondary-container: #f5ded5;
+    --m3-on-secondary-container: #2c160e;
+    --m3-gh-1: #f5c3b1;
+    --m3-gh-2: #c9775a;
+    --m3-gh-3: #8f4c33;
+  }
+  .m3-phone.warm.dark {
+    --m3-primary: #ffb59a;
+    --m3-on-primary: #55200a;
+    --m3-primary-container: #72351e;
+    --m3-on-primary-container: #ffdbce;
+    --m3-secondary-container: #5d4036;
+    --m3-on-secondary-container: #ffdbce;
+    --m3-gh-1: #5a2a18;
+    --m3-gh-2: #a5563b;
+    --m3-gh-3: #ffb59a;
+  }
+
+  .status-bar {
+    height: 26px; padding: 5px 18px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 600; flex: none;
+  }
+  .top-bar {
+    height: 48px; padding: 0 8px;
+    display: flex; align-items: center; gap: 6px; flex: none;
+  }
+  .top-bar h1 { font-size: 20px; font-weight: 500; flex: 1; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none;
+    background: transparent; color: var(--m3-on-surface);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(128,128,128,0.12); }
+
+  .scroll-area {
+    flex: 1; overflow-y: auto; padding: 4px 16px 14px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--m3-outline-var); border-radius: 4px; }
+
+  /* M3 Cards */
+  .card {
+    background: var(--m3-surface-low);
+    border-radius: 24px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card.outlined { border: 1px solid var(--m3-outline-var); }
+  .card.tonal { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+  .card.surface { background: var(--m3-surface-container); }
+  .card.err { background: var(--m3-error-container); color: var(--m3-on-error-container); }
+
+  /* Top 3 KPI tiles */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .kpi {
+    background: var(--m3-surface-container);
+    border-radius: 20px;
+    padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; position: relative;
+  }
+  .kpi .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    position: absolute; top: 9px; right: 9px;
+  }
+  .kpi .val { font-size: 19px; font-weight: 700; line-height: 1.1; }
+  .kpi .unit { font-size: 11px; font-weight: 600; opacity: 0.7; }
+
+  /* Compact icon-led header */
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row-gap { display: flex; align-items: center; gap: 8px; }
+  .icon-pill {
+    width: 38px; height: 38px; border-radius: 13px;
+    background: var(--m3-surface-lowest);
+    color: var(--m3-primary);
+    display: grid; place-items: center; flex: none;
+  }
+  .icon-pill.tonal-bg { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+  .icon-pill.err-bg { background: var(--m3-error); color: var(--m3-on-error); }
+  .icon-pill.diet-bg { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+
+  .chip-mini {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600;
+    background: var(--m3-surface-highest); color: var(--m3-on-surface-var);
+  }
+  .chip-mini.ok { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+  .chip-mini.err { background: var(--m3-error-container); color: var(--m3-on-error-container); }
+  .chip-mini.solid { background: var(--m3-primary); color: var(--m3-on-primary); }
+
+  /* Iconic 3-exercise grid */
+  .moves-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .move-tile {
+    background: var(--m3-surface-lowest);
+    border-radius: 18px;
+    padding: 10px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    color: var(--m3-on-surface);
+  }
+  .move-tile .num { font-size: 14px; font-weight: 800; line-height: 1.1; }
+  .move-tile .lbl { font-size: 11px; color: var(--m3-on-surface-var); font-weight: 600; }
+
+  /* Compact strip on Overview */
+  .mini-moves {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .mini-move {
+    background: rgba(255,255,255,0.55);
+    border-radius: 14px;
+    padding: 8px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--m3-on-primary-container);
+  }
+  .m3-phone.dark .mini-move { background: rgba(0,0,0,0.22); }
+  .mini-move strong { font-size: 13px; font-weight: 800; }
+
+  /* M3 Buttons */
+  .btn {
+    height: 44px; border-radius: 999px; border: none;
+    padding: 0 18px; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.filled { background: var(--m3-primary); color: var(--m3-on-primary); width: 100%; }
+  .btn.tonal { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+  .btn.danger { background: var(--m3-error); color: var(--m3-on-error); }
+  .btn.danger-tonal { background: var(--m3-error-container); color: var(--m3-on-error-container); }
+  .btn.outlined { background: transparent; border: 1.5px solid currentColor; color: inherit; }
+  .btn.sm { height: 36px; padding: 0 14px; font-size: 12.5px; }
+
+  /* Weekdays */
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .day-btn {
+    height: 36px; border-radius: 12px; border: 1px solid var(--m3-outline-var);
+    background: var(--m3-surface-lowest); color: var(--m3-on-surface-var);
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .day-btn.on { background: var(--m3-primary); border-color: var(--m3-primary); color: var(--m3-on-primary); }
+  .day-btn.today { box-shadow: inset 0 0 0 2px var(--m3-tertiary); }
+
+  /* Segmented Control */
+  .seg {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-radius: 999px; border: 1px solid var(--m3-outline-var); overflow: hidden;
+    background: var(--m3-surface-lowest);
+  }
+  .seg button {
+    height: 34px; border: none; border-right: 1px solid var(--m3-outline-var);
+    background: transparent; color: var(--m3-on-surface-var);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+
+  /* Round pills */
+  .rounds { display: flex; gap: 7px; }
+  .round-dot {
+    flex: 1; height: 34px; border-radius: 12px;
+    border: 1.5px solid var(--m3-outline-var);
+    background: var(--m3-surface-lowest); color: var(--m3-on-surface-var);
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .round-dot.done {
+    background: var(--m3-primary-container); border-color: var(--m3-primary);
+    color: var(--m3-on-primary-container);
+  }
+
+  /* GitHub Graph */
+  .gh-wrap { overflow-x: auto; padding-bottom: 2px; }
+  .gh-wrap::-webkit-scrollbar { height: 3px; }
+  .gh-wrap::-webkit-scrollbar-thumb { background: var(--m3-outline-var); border-radius: 4px; }
+  .gh-body { display: flex; gap: 4px; align-items: flex-start; }
+  .gh-days {
+    display: grid; grid-template-rows: repeat(7, 10px); gap: 2.5px;
+    font-size: 8.5px; line-height: 10px; color: var(--m3-on-surface-var); flex: none;
+  }
+  .gh-grid {
+    display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); gap: 2.5px;
+  }
+  .gh-c {
+    width: 10px; height: 10px; border-radius: 2.5px;
+    background: var(--m3-gh-0); cursor: pointer;
+  }
+  .gh-c.l1 { background: var(--m3-gh-1); }
+  .gh-c.l2 { background: var(--m3-gh-2); }
+  .gh-c.l3 { background: var(--m3-gh-3); }
+  .gh-c.dc { background: var(--m3-diet-clean); opacity: 0.72; }
+  .gh-c.df { background: var(--m3-diet-fail); }
+  .gh-c.now { outline: 1.5px solid var(--m3-on-surface); outline-offset: -1px; }
+  .scale-dots { display: inline-flex; align-items: center; gap: 3px; }
+  .scale-dots i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+
+  /* Diet icon tags */
+  .diet-icons {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+  }
+  .diet-tag {
+    border-radius: 16px; border: 1px solid var(--m3-outline-var);
+    background: var(--m3-surface-lowest); color: var(--m3-on-surface);
+    padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .diet-tag.on {
+    background: var(--m3-error); border-color: var(--m3-error); color: var(--m3-on-error);
+  }
+
+  /* Weight */
+  .w-row { display: flex; align-items: center; justify-content: space-between; }
+  .w-val { font-size: 58px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; }
+  .w-rail {
+    width: 68px; height: 132px; border-radius: 22px; background: var(--m3-surface-high);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px;
+  }
+  .rail-b {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: var(--m3-secondary-container); color: var(--m3-on-secondary-container);
+    font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+
+  /* NavigationBar */
+  .nav-bar {
+    height: 66px; background: var(--m3-surface-container);
+    border-top: 1px solid var(--m3-outline-var);
+    display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+    padding: 4px 6px 6px; flex: none;
+  }
+  .nav-btn {
+    border: none; background: transparent; color: var(--m3-on-surface-var);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; font-size: 11px; font-weight: 600;
+  }
+  .nav-ind {
+    width: 52px; height: 28px; border-radius: 999px;
+    display: grid; place-items: center;
+  }
+  .nav-btn.on { color: var(--m3-on-surface); }
+  .nav-btn.on .nav-ind { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+
+  .gesture { height: 14px; background: var(--m3-surface-container); display: grid; place-items: center; flex: none; }
+  .gesture i { width: 96px; height: 4px; border-radius: 99px; background: var(--m3-outline); opacity: 0.4; }
+
+  /* Info Bottom Sheet inside phone (for optional phase rule lookup) */
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.42);
+    display: none; align-items: flex-end; z-index: 45;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; background: var(--m3-surface-low); color: var(--m3-on-surface);
+    border-radius: 26px 26px 0 0; padding: 14px 18px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sheet-handle { width: 34px; height: 4px; border-radius: 99px; background: var(--m3-outline-var); margin: 0 auto 2px; }
+
+  /* Snackbar */
+  .snack {
+    position: absolute; left: 14px; right: 14px; bottom: 82px;
+    background: #272f2d; color: #eff5f3; border-radius: 12px;
+    padding: 9px 14px; font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: opacity 0.16s, transform 0.16s; z-index: 35;
+  }
+  .snack.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .snack button { border: none; background: transparent; color: #82d5c6; font-weight: 700; cursor: pointer; }
+
+  .m3-phone.compact .card { padding: 11px 13px; border-radius: 20px; gap: 9px; }
+  .m3-phone.compact .w-val { font-size: 46px; }
+  .m3-phone.compact .nav-bar { height: 60px; }
+</style>
+</head>
+<body>
+
+<div class="studio">
+  <div class="phone-col">
+    <div class="bezel">
+      <div class="cam-dot"></div>
+      <div id="phone" class="m3-phone">
+        <div class="status-bar"><span>9:41</span><span>5G 100%</span></div>
+        <div class="top-bar">
+          <button class="icon-btn" id="menuBtn" aria-label="菜单">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 id="topTitle">健康</h1>
+          <button class="icon-btn" id="infoBtn" aria-label="阶段标准" style="display:none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </button>
+        </div>
+        <div id="body" class="scroll-area"></div>
+        <nav id="nav" class="nav-bar"></nav>
+        <div class="gesture"><i></i></div>
+
+        <div id="sheetBackdrop" class="sheet-backdrop">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="row-between">
+              <strong style="font-size:15px">进阶标准</strong>
+              <button class="icon-btn" id="closeSheet" style="width:30px;height:30px">✕</button>
+            </div>
+            <div style="font-size:12.5px;color:var(--m3-on-surface-var);line-height:1.55">
+              标准动作轻松做完当前阶段上限次数，且次日无明显酸痛 → 升阶。
+            </div>
+            <div style="display:grid;gap:6px;font-size:12px">
+              <div class="row-between" style="padding:7px 10px;border-radius:12px;background:var(--m3-surface-container)"><strong>适应期 (1–4周)</strong><span>3轮 · 12-15 / 8-10 / 20-30s</span></div>
+              <div class="row-between" style="padding:7px 10px;border-radius:12px;background:var(--m3-surface-container)"><strong>进阶期 (5–12周)</strong><span>3-4轮 · 15-20 / 10-15 / 40-45s</span></div>
+              <div class="row-between" style="padding:7px 10px;border-radius:12px;background:var(--m3-surface-container)"><strong>强化期 (3月+)</strong><span>4轮 · 20-25 / 15-20 / 60s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="snack" class="snack">
+          <span id="snackMsg"></span>
+          <button id="snackUndo">撤销</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="inspector-col">
+    <div class="panel">
+      <div class="panel-title">
+        <span>外观与视口</span>
+        <span class="badge">v2 · 极简图标版</span>
+      </div>
+      <div class="ctrl-row" id="themeCtrls">
+        <button class="ctrl-btn active" data-t="light">浅色 Teal</button>
+        <button class="ctrl-btn" data-t="dark">深色 Teal</button>
+        <button class="ctrl-btn" data-t="warm">暖色动态</button>
+        <button class="ctrl-btn" data-t="warm-dark">深色暖调</button>
+      </div>
+      <div class="ctrl-row" id="sizeCtrls">
+        <button class="ctrl-btn active" data-s="std">360 × 740</button>
+        <button class="ctrl-btn" data-s="cmp">320 × 640</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>v2 精简优化要点</span></div>
+      <ul class="diff-list">
+        <li><strong>删掉所有说明性长句：</strong>去除教程提示、鼓励鸡汤、占位文字与冗余副标题，只保留数字、状态与操作。</li>
+        <li><strong>图形化替代文字：</strong>深蹲 / 俯卧撑 / 平板支撑改用专属动作图标 + 大号次数；休息节奏缩成 <code>⏱ 20s</code> / <code>🔄 60-90s</code> 微胶囊；阶段判断标准收进顶栏 <code>ⓘ</code> 图标弹窗按需查看。</li>
+        <li><strong>一屏高密度留白：</strong>总览页三项数据（体重 / 力量 / 自律）纯图标 + 数字 + 状态圆点；不健康食物破戒按钮浓缩为单行一键胶囊，支持图标快捷标签（🧋🍗🍰🌙）。</li>
+        <li><strong>热力图极简呈现：</strong>图例集成到标题行右侧，仅在点击某个方块时弹出具体日期与状态。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVG = {
+  heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.4-9-9C1.7 8.2 3.8 5 7 5c2 0 3.5 1.1 5 2.7C13.5 6.1 15 5 17 5c3.2 0 5.3 3.2 4 6.5-2 4.6-9 9-9 9z"/></svg>',
+  dumbbell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>',
+  leaf: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+  scale: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l2-2"/></svg>',
+  // Custom exercise pose icons
+  squat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v4l-4 3 1.5 5.5M12 11l4 3-1.5 5.5M8 9h8"/></svg>',
+  pushup: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="8.5" r="1.8"/><path d="M16.5 10.5 6.5 14.5l-3.5 3M15 11.2v6.8M4 18h16"/></svg>',
+  plank: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="11.5" r="1.8"/><path d="M17 12.5H6.5L4 17.5M16 12.5v4.5h3M3 18h18"/></svg>',
+  timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>',
+  loop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+  flame: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-2 6-2 10a4 4 0 0 0 8 0c0-3-2-5-2-8 2 1 5 4 5 9a9 9 0 0 1-18 0c0-4 3-7 6-9 0 2 1 3 3-2z"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+  close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  undo: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+  history: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>',
+  warn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  chevron: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  // Minimal diet trigger icons
+  cup: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8h12l-1.5 12h-9zM12 2v6M5 8h14"/></svg>',
+  fried: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4c2.8 0 5 2.2 5 5 0 3.5-3.5 6-7 6-2 0-3.5-.7-4.5-1.5L5 17l-2-2 3.5-3.5C5.7 10.5 5 9 5 7c0-1.7 1.3-3 3-3 1.5 0 3 1 4 2 1-1.2 1.8-2 3-2z"/></svg>',
+  cake: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16v7H4zM4 13l8-5 8 5M12 4v4"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+};
+
+const PHASES = [
+  { id: 0, name: '适应期', rounds: 3, squat: '12–15', pushup: '8–10', plank: '20–30s', restMove: '30s', restRound: '90s' },
+  { id: 1, name: '进阶期', rounds: 4, squat: '15–20', pushup: '10–15', plank: '40–45s', restMove: '20s', restRound: '60–90s' },
+  { id: 2, name: '强化期', rounds: 4, squat: '20–25', pushup: '15–20', plank: '60s', restMove: '15–20s', restRound: '60s' },
+];
+const DAYS = ['一','二','三','四','五','六','日'];
+const DIET_TAGS = [
+  ['cup', '饮料'],
+  ['fried', '油炸'],
+  ['cake', '甜品'],
+  ['moon', '夜宵'],
+];
+
+const WEEKS = 22;
+const TODAY_IDX = WEEKS * 7 - 7;
+const exHist = [];
+const dietHist = [];
+for (let i = 0; i < WEEKS * 7; i++) {
+  const dow = i % 7;
+  if (i > TODAY_IDX) { exHist.push(null); dietHist.push(null); }
+  else if (i === TODAY_IDX) { exHist.push(0); dietHist.push('clean'); }
+  else {
+    const plan = dow === 0 || dow === 2 || dow === 4;
+    const s = (i * 37 + 13) % 19;
+    exHist.push(plan && s > 3 ? (s > 11 ? 3 : 2) : (!plan && s === 17 ? 1 : 0));
+    dietHist.push(((i * 29 + 7) % 23) < 3 ? 'fail' : 'clean');
+  }
+}
+
+const st = {
+  tab: 'overview',
+  phase: 1,
+  days: new Set([0, 2, 4]),
+  roundsDone: 2,
+  exDone: false,
+  dietFail: false,
+  tags: new Set(),
+  weight: 141.2,
+  wDirty: false,
+  wToday: true,
+  wRange: 0,
+  pickedExCell: null,
+  pickedDietCell: null,
+  undoFn: null,
+};
+
+function dateStr(idx) {
+  const base = new Date(2026, 11, 14);
+  const d = new Date(base.getTime() + (idx - TODAY_IDX) * 86400000);
+  return `${d.getMonth() + 1}/${d.getDate()} 周${DAYS[idx % 7]}`;
+}
+const exTotal = () => exHist.filter(v => v && v > 0).length;
+function dietStreak() {
+  let n = 0;
+  for (let i = TODAY_IDX; i >= 0; i--) { if (dietHist[i] === 'clean') n++; else break; }
+  return n;
+}
+function fails30() {
+  let n = 0;
+  for (let i = Math.max(0, TODAY_IDX - 29); i <= TODAY_IDX; i++) if (dietHist[i] === 'fail') n++;
+  return n;
+}
+
+let snackT = null;
+function toast(msg, undoFn) {
+  const el = document.getElementById('snack');
+  document.getElementById('snackMsg').textContent = msg;
+  const u = document.getElementById('snackUndo');
+  st.undoFn = undoFn || null;
+  u.style.display = undoFn ? 'inline' : 'none';
+  el.classList.add('show');
+  if (snackT) clearTimeout(snackT);
+  snackT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+document.getElementById('snackUndo').onclick = () => {
+  if (st.undoFn) st.undoFn();
+  document.getElementById('snack').classList.remove('show');
+};
+
+function toggleEx() {
+  st.exDone = !st.exDone;
+  const p = PHASES[st.phase];
+  if (st.exDone) {
+    st.roundsDone = p.rounds;
+    exHist[TODAY_IDX] = p.rounds >= 4 ? 3 : 2;
+    toast('已完成今日训练', () => { st.exDone = false; exHist[TODAY_IDX] = 0; render(); });
+  } else {
+    exHist[TODAY_IDX] = 0;
+  }
+  render();
+}
+function toggleDiet() {
+  st.dietFail = !st.dietFail;
+  dietHist[TODAY_IDX] = st.dietFail ? 'fail' : 'clean';
+  if (st.dietFail) {
+    toast('已标记今日破戒', () => { st.dietFail = false; dietHist[TODAY_IDX] = 'clean'; render(); });
+  }
+  render();
+}
+
+function graphHtml(kind) {
+  const data = kind === 'ex' ? exHist : dietHist;
+  const cells = data.map((v, i) => {
+    if (v === null) return `<div class="gh-c" style="opacity:0;pointer-events:none"></div>`;
+    let c = '';
+    if (kind === 'ex') c = v >= 3 ? 'l3' : v === 2 ? 'l2' : v === 1 ? 'l1' : '';
+    else c = v === 'fail' ? 'df' : 'dc';
+    return `<div class="gh-c ${c}${i === TODAY_IDX ? ' now' : ''}" data-k="${kind}" data-i="${i}"></div>`;
+  }).join('');
+  return `
+    <div class="gh-wrap">
+      <div class="gh-body">
+        <div class="gh-days"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>
+        <div class="gh-grid">${cells}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderOverview(root) {
+  const p = PHASES[st.phase];
+  const streak = dietStreak();
+  root.innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi" data-go="weight">
+        <i class="dot" style="background:${st.wToday ? 'var(--m3-primary)' : 'var(--m3-error)'}"></i>
+        <span style="color:var(--m3-primary)">${SVG.scale}</span>
+        <div><span class="val">${st.weight.toFixed(1)}</span><span class="unit"> 斤</span></div>
+      </div>
+      <div class="kpi" data-go="exercise">
+        <i class="dot" style="background:${st.exDone ? 'var(--m3-primary)' : 'var(--m3-outline-var)'}"></i>
+        <span style="color:var(--m3-primary)">${SVG.dumbbell}</span>
+        <div><span class="val">${exTotal()}</span><span class="unit"> 次</span></div>
+      </div>
+      <div class="kpi" data-go="diet">
+        <i class="dot" style="background:${st.dietFail ? 'var(--m3-error)' : 'var(--m3-primary)'}"></i>
+        <span style="color:${st.dietFail ? 'var(--m3-error)' : 'var(--m3-primary)'}">${st.dietFail ? SVG.warn : SVG.leaf}</span>
+        <div><span class="val">${streak}</span><span class="unit"> 天</span></div>
+      </div>
+    </div>
+
+    <div class="card tonal">
+      <div class="row-between">
+        <div class="row-gap">
+          <div class="icon-pill">${SVG.dumbbell}</div>
+          <strong style="font-size:15px">${p.name}</strong>
+        </div>
+        <span class="chip-mini ${st.exDone ? 'solid' : ''}">${st.exDone ? '✓ 完成' : p.rounds + ' 轮'}</span>
+      </div>
+      <div class="mini-moves">
+        <div class="mini-move">${SVG.squat}<strong>${p.squat}</strong></div>
+        <div class="mini-move">${SVG.pushup}<strong>${p.pushup}</strong></div>
+        <div class="mini-move">${SVG.plank}<strong>${p.plank}</strong></div>
+      </div>
+      <div class="row-gap">
+        <button class="btn filled" id="ovExBtn" style="flex:1">${SVG.check}<span>${st.exDone ? '已完成' : '完成打卡'}</span></button>
+        <button class="icon-btn" data-go="exercise" style="background:rgba(255,255,255,0.45)">${SVG.chevron}</button>
+      </div>
+    </div>
+
+    <div class="card ${st.dietFail ? 'err' : 'outlined'}">
+      <div class="row-between">
+        <div class="row-gap">
+          <div class="icon-pill ${st.dietFail ? 'err-bg' : 'diet-bg'}">${st.dietFail ? SVG.warn : SVG.leaf}</div>
+          <div>
+            <strong style="font-size:15px">${st.dietFail ? '今日破戒' : streak + ' 天自律'}</strong>
+          </div>
+        </div>
+        <button class="btn sm ${st.dietFail ? 'outlined' : 'danger-tonal'}" id="ovDietBtn">
+          ${st.dietFail ? SVG.undo + '<span>撤销</span>' : SVG.close + '<span>破戒</span>'}
+        </button>
+      </div>
+    </div>
+
+    <div class="card surface">
+      <div class="row-between">
+        <div class="row-gap" style="color:var(--m3-primary)">${SVG.flame}<strong style="font-size:14px;color:var(--m3-on-surface)">2026</strong></div>
+        <div class="scale-dots">
+          <i style="background:var(--m3-gh-0)"></i>
+          <i style="background:var(--m3-gh-1)"></i>
+          <i style="background:var(--m3-gh-2)"></i>
+          <i style="background:var(--m3-gh-3)"></i>
+        </div>
+      </div>
+      ${graphHtml('ex')}
+    </div>
+  `;
+  document.getElementById('ovExBtn').onclick = toggleEx;
+  document.getElementById('ovDietBtn').onclick = toggleDiet;
+  root.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { st.tab = el.dataset.go; render(); });
+}
+
+function renderExercise(root) {
+  const p = PHASES[st.phase];
+  root.innerHTML = `
+    <div class="card outlined">
+      <div class="row-between">
+        <div class="row-gap" style="color:var(--m3-primary)">${SVG.cal}<strong style="font-size:14px;color:var(--m3-on-surface)">${st.days.size} 天/周</strong></div>
+        <span class="chip-mini ok">${[...st.days].sort().map(d => '周' + DAYS[d]).join(' ')}</span>
+      </div>
+      <div class="days" id="dayRow">
+        ${DAYS.map((d, i) => `<button class="day-btn ${st.days.has(i) ? 'on' : ''} ${i === 0 ? 'today' : ''}" data-d="${i}">${d}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="card surface">
+      <div class="seg" id="phaseSeg">
+        ${PHASES.map(ph => `<button class="${ph.id === st.phase ? 'on' : ''}" data-p="${ph.id}">${ph.name}</button>`).join('')}
+      </div>
+
+      <div class="moves-grid">
+        <div class="move-tile">
+          <span style="color:var(--m3-primary)">${SVG.squat}</span>
+          <span class="num">${p.squat}</span>
+          <span class="lbl">深蹲</span>
+        </div>
+        <div class="move-tile">
+          <span style="color:var(--m3-primary)">${SVG.pushup}</span>
+          <span class="num">${p.pushup}</span>
+          <span class="lbl">俯卧撑</span>
+        </div>
+        <div class="move-tile">
+          <span style="color:var(--m3-primary)">${SVG.plank}</span>
+          <span class="num">${p.plank}</span>
+          <span class="lbl">平板</span>
+        </div>
+      </div>
+
+      <div class="row-gap" style="justify-content:center">
+        <span class="chip-mini">${SVG.timer} ${p.restMove}</span>
+        <span class="chip-mini">${SVG.loop} ${p.restRound}</span>
+      </div>
+
+      <div class="rounds" id="roundsRow">
+        ${Array.from({length: p.rounds}, (_, idx) => {
+          const ok = idx < st.roundsDone;
+          return `<button class="round-dot ${ok ? 'done' : ''}" data-r="${idx + 1}">${ok ? SVG.check : ''}<span>${idx + 1}</span></button>`;
+        }).join('')}
+      </div>
+
+      <button class="btn filled" id="exDoneBtn">${SVG.check}<span>${st.exDone ? '已完成' : '完成打卡'}</span></button>
+    </div>
+
+    <div class="card surface">
+      <div class="row-between">
+        <div class="row-gap" style="color:var(--m3-primary)">${SVG.flame}<strong style="font-size:14px;color:var(--m3-on-surface)">${exTotal()} 次</strong></div>
+        <div class="scale-dots">
+          <i style="background:var(--m3-gh-0)"></i>
+          <i style="background:var(--m3-gh-1)"></i>
+          <i style="background:var(--m3-gh-2)"></i>
+          <i style="background:var(--m3-gh-3)"></i>
+        </div>
+      </div>
+      ${graphHtml('ex')}
+      ${st.pickedExCell ? `<div class="chip-mini" style="align-self:flex-start">${st.pickedExCell}</div>` : ''}
+    </div>
+  `;
+  root.querySelectorAll('#dayRow .day-btn').forEach(b => b.onclick = () => {
+    const d = Number(b.dataset.d);
+    if (st.days.has(d)) { if (st.days.size > 1) st.days.delete(d); } else st.days.add(d);
+    render();
+  });
+  root.querySelectorAll('#phaseSeg button').forEach(b => b.onclick = () => {
+    st.phase = Number(b.dataset.p);
+    st.roundsDone = Math.min(st.roundsDone, PHASES[st.phase].rounds);
+    render();
+  });
+  root.querySelectorAll('#roundsRow .round-dot').forEach(b => b.onclick = () => {
+    const r = Number(b.dataset.r);
+    st.roundsDone = st.roundsDone === r ? r - 1 : r;
+    render();
+  });
+  document.getElementById('exDoneBtn').onclick = toggleEx;
+  bindCells(root);
+}
+
+function renderDiet(root) {
+  const streak = dietStreak();
+  const f30 = fails30();
+  const rate = Math.round(((30 - f30) / 30) * 100);
+  root.innerHTML = `
+    <div class="card ${st.dietFail ? 'err' : 'tonal'}">
+      <div class="row-between">
+        <div class="row-gap">
+          <div class="icon-pill ${st.dietFail ? 'err-bg' : ''}">${st.dietFail ? SVG.warn : SVG.leaf}</div>
+          <div style="display:flex;align-items:baseline;gap:4px">
+            <strong style="font-size:36px;line-height:1">${streak}</strong>
+            <span style="font-size:13px;font-weight:700">天</span>
+          </div>
+        </div>
+        <span class="chip-mini ${st.dietFail ? 'err' : 'solid'}">${rate}%</span>
+      </div>
+      <button class="btn ${st.dietFail ? 'outlined' : 'danger'}" id="dietBtn" style="width:100%">
+        ${st.dietFail ? SVG.undo + '<span>撤销今日失败</span>' : SVG.close + '<span>今日破戒</span>'}
+      </button>
+    </div>
+
+    <div class="diet-icons" id="dietTags">
+      ${DIET_TAGS.map(([ic, lbl]) => `
+        <button class="diet-tag ${st.tags.has(lbl) ? 'on' : ''}" data-t="${lbl}">
+          ${SVG[ic]}
+          <span>${lbl}</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="card surface">
+      <div class="row-between">
+        <div class="row-gap" style="color:var(--m3-primary)">${SVG.cal}<strong style="font-size:14px;color:var(--m3-on-surface)">2026</strong></div>
+        <div class="row-gap" style="font-size:11px;color:var(--m3-on-surface-var)">
+          <span class="scale-dots"><i style="background:var(--m3-diet-clean)"></i>自律</span>
+          <span class="scale-dots"><i style="background:var(--m3-diet-fail)"></i>破戒 ${f30}</span>
+        </div>
+      </div>
+      ${graphHtml('diet')}
+      ${st.pickedDietCell ? `<div class="chip-mini" style="align-self:flex-start">${st.pickedDietCell}</div>` : ''}
+    </div>
+  `;
+  document.getElementById('dietBtn').onclick = toggleDiet;
+  root.querySelectorAll('#dietTags .diet-tag').forEach(b => b.onclick = () => {
+    const t = b.dataset.t;
+    if (st.tags.has(t)) st.tags.delete(t);
+    else {
+      st.tags.add(t);
+      if (!st.dietFail) { st.dietFail = true; dietHist[TODAY_IDX] = 'fail'; }
+    }
+    render();
+  });
+  bindCells(root);
+}
+
+function renderWeight(root) {
+  root.innerHTML = `
+    <div class="card outlined">
+      <div class="row-between">
+        <div class="icon-pill tonal-bg">${SVG.scale}</div>
+        <span class="chip-mini ${st.wToday ? 'ok' : 'err'}">${st.wToday ? '✓ 今日' : '12/13'}</span>
+      </div>
+      <div class="w-row">
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span class="w-val">${st.weight.toFixed(1)}</span>
+          <span style="font-size:18px;font-weight:600;color:var(--m3-on-surface-var)">斤</span>
+        </div>
+        <div class="w-rail">
+          <button class="rail-b" id="wUp">+</button>
+          <span style="font-size:10px;opacity:0.45">0.1</span>
+          <button class="rail-b" id="wDn">−</button>
+        </div>
+      </div>
+      ${st.wDirty ? `<button class="btn filled" id="wSave">${SVG.check}<span>${st.weight.toFixed(1)} 斤</span></button>` : ''}
+    </div>
+
+    <div class="card surface">
+      <div class="row-between">
+        <strong style="font-size:14px">趋势</strong>
+        <div class="seg" style="width:116px">
+          <button class="${st.wRange === 0 ? 'on' : ''}" id="wr0">本月</button>
+          <button class="${st.wRange === 1 ? 'on' : ''}" id="wr1">全部</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 280 94" style="width:100%;height:94px">
+        <line x1="8" y1="22" x2="272" y2="22" stroke="var(--m3-outline-var)" stroke-dasharray="4 4"/>
+        <line x1="8" y1="54" x2="272" y2="54" stroke="var(--m3-outline-var)" stroke-dasharray="4 4"/>
+        <line x1="8" y1="84" x2="272" y2="84" stroke="var(--m3-outline-var)"/>
+        <polyline fill="none" stroke="var(--m3-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+          points="${st.wRange === 0 ? '16,30 66,36 116,44 166,40 216,56 264,62' : '16,18 66,28 116,38 166,46 216,54 264,62'}"/>
+        <circle cx="264" cy="62" r="5" fill="var(--m3-primary)"/>
+      </svg>
+    </div>
+
+    <button class="btn tonal" style="width:100%;justify-content:space-between" onclick="toast('历史记录')">
+      <span class="row-gap">${SVG.history}<span>历史</span></span>${SVG.chevron}
+    </button>
+  `;
+  document.getElementById('wUp').onclick = () => { st.weight = Math.round((st.weight + 0.1)*10)/10; st.wDirty = true; render(); };
+  document.getElementById('wDn').onclick = () => { st.weight = Math.round((st.weight - 0.1)*10)/10; st.wDirty = true; render(); };
+  document.getElementById('wr0').onclick = () => { st.wRange = 0; render(); };
+  document.getElementById('wr1').onclick = () => { st.wRange = 1; render(); };
+  const sv = document.getElementById('wSave');
+  if (sv) sv.onclick = () => { st.wDirty = false; st.wToday = true; toast(`${st.weight.toFixed(1)} 斤 已记录`); render(); };
+}
+
+function bindCells(root) {
+  root.querySelectorAll('.gh-c[data-i]').forEach(c => c.onclick = () => {
+    const i = Number(c.dataset.i);
+    if (c.dataset.k === 'ex') {
+      const v = exHist[i];
+      st.pickedExCell = `${dateStr(i)} · ${v >= 3 ? '4 轮' : v === 2 ? '3 轮' : v === 1 ? '加练' : '休'}`;
+    } else {
+      st.pickedDietCell = `${dateStr(i)} · ${dietHist[i] === 'fail' ? '破戒' : '✓'}`;
+    }
+    render();
+  });
+}
+
+function renderNav() {
+  const nav = document.getElementById('nav');
+  const items = [
+    ['overview', '总览', SVG.heart],
+    ['exercise', '运动', SVG.dumbbell],
+    ['diet', '饮食', SVG.leaf],
+    ['weight', '体重', SVG.scale],
+  ];
+  nav.innerHTML = items.map(([k, l, ic]) => `
+    <button class="nav-btn ${st.tab === k ? 'on' : ''}" data-t="${k}">
+      <span class="nav-ind">${ic}</span><span>${l}</span>
+    </button>
+  `).join('');
+  nav.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { st.tab = b.dataset.t; render(); });
+}
+
+function render() {
+  const titles = { overview: '健康', exercise: '运动', diet: '饮食', weight: '体重' };
+  document.getElementById('topTitle').textContent = titles[st.tab];
+  document.getElementById('infoBtn').style.display = st.tab === 'exercise' ? 'grid' : 'none';
+  const body = document.getElementById('body');
+  if (st.tab === 'overview') renderOverview(body);
+  else if (st.tab === 'exercise') renderExercise(body);
+  else if (st.tab === 'diet') renderDiet(body);
+  else renderWeight(body);
+  renderNav();
+}
+
+const phone = document.getElementById('phone');
+document.getElementById('themeCtrls').onclick = e => {
+  const b = e.target.closest('.ctrl-btn'); if (!b) return;
+  document.querySelectorAll('#themeCtrls .ctrl-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  phone.classList.remove('dark', 'warm');
+  if (b.dataset.t === 'dark') phone.classList.add('dark');
+  if (b.dataset.t === 'warm') phone.classList.add('warm');
+  if (b.dataset.t === 'warm-dark') phone.classList.add('warm', 'dark');
+};
+document.getElementById('sizeCtrls').onclick = e => {
+  const b = e.target.closest('.ctrl-btn'); if (!b) return;
+  document.querySelectorAll('#sizeCtrls .ctrl-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  phone.classList.toggle('compact', b.dataset.s === 'cmp');
+};
+const sheet = document.getElementById('sheetBackdrop');
+document.getElementById('infoBtn').onclick = () => sheet.classList.add('open');
+document.getElementById('closeSheet').onclick = () => sheet.classList.remove('open');
+sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove('open'); };
+document.getElementById('menuBtn').onclick = () => toast('抽屉：健康');
+
+render();
+</script>
+</body>
+</html>

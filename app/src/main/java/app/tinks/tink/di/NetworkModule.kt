@@ -5,6 +5,7 @@ import app.tinks.tink.BuildConfig
 import app.tinks.tink.book.BookApi
 import app.tinks.tink.connect.ConnectApi
 import app.tinks.tink.haircut.HaircutApi
+import app.tinks.tink.health.HealthApi
 import app.tinks.tink.leetkeeper.LeetKeeperApi
 import app.tinks.tink.lottery.LotteryApi
 import app.tinks.tink.merriam.network.MerriamApi
@@ -174,6 +175,11 @@ object NetworkModule {
     @Singleton
     fun provideWeightApi(retrofit: Retrofit): WeightApi =
         retrofit.create(WeightApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideHealthApi(retrofit: Retrofit): HealthApi =
+        retrofit.create(HealthApi::class.java)
 
     @Provides
     @Singleton

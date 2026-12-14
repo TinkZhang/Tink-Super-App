@@ -69,6 +69,7 @@ import androidx.navigation3.ui.NavDisplay
 import app.tinks.tink.book.BookScreen
 import app.tinks.tink.diary.DiaryScreen
 import app.tinks.tink.haircut.HaircutScreen
+import app.tinks.tink.health.HealthRoute
 import app.tinks.tink.home.HomeScreen
 import app.tinks.tink.leetkeeper.LeetKeeperScreen
 import app.tinks.tink.lottery.LotteryHistoryStatsScreen
@@ -311,7 +312,7 @@ fun MyApp(
                 if (currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) SnackbarHost(hostState = snackbarHostState)
             },
             topBar = {
-                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) {
+                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenWeight && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) {
                     TopAppBar(
                     title = {
                         if (currentKey is ScreenLeeter) {
@@ -411,9 +412,11 @@ fun MyApp(
                             onAddTime = openTimeAddFromHome,
                             onNewDiary = openNewDiaryFromHome,
                         )
-                        is ScreenWeight -> WeightScreen(
-                            hiltViewModel(),
-                            onOpenHistory = { backStack.add(ScreenWeightHistory) },
+                        is ScreenWeight -> HealthRoute(
+                            healthViewModel = hiltViewModel(),
+                            weightViewModel = hiltViewModel(),
+                            onOpenDrawer = { scope.launch { drawerState.open() } },
+                            onOpenWeightHistory = { backStack.add(ScreenWeightHistory) },
                         )
                         is ScreenWeightHistory -> WeightHistoryScreen(hiltViewModel())
                         is ScreenHair -> HaircutScreen(hiltViewModel())

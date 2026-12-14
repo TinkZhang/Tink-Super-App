@@ -21,10 +21,11 @@ Use this source index and the native release gallery to understand the implement
 | Settings | [SettingsScreen.kt](../../app/src/main/java/app/tinks/tink/settings/SettingsScreen.kt) |
 | Settings · story length | [StorySettingsDialog.kt](../../app/src/main/java/app/tinks/tink/zi/StorySettingsDialog.kt) |
 
-### Weight & haircut
+### Health (Weight, Exercise & Diet) & haircut
 
 | Screen | Compose source |
 | --- | --- |
+| Health · overview / exercise / diet | [HealthScreen.kt](../../app/src/main/java/app/tinks/tink/health/HealthScreen.kt) |
 | Weight overview | [WeightScreen.kt](../../app/src/main/java/app/tinks/tink/weight/WeightScreen.kt) |
 | Weight · history | [WeightScreen.kt](../../app/src/main/java/app/tinks/tink/weight/WeightScreen.kt) |
 | Weight · empty history | [WeightScreen.kt](../../app/src/main/java/app/tinks/tink/weight/WeightScreen.kt) |

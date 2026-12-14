@@ -2,6 +2,7 @@ package app.tinks.tink.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Build
@@ -35,8 +36,8 @@ data object ScreenA : MyNavKey {
 }
 
 data object ScreenWeight : MyNavKey {
-    override val label = "体重"
-    override val icon = Icons.Filled.Build
+    override val label = "健康"
+    override val icon = Icons.Filled.Favorite
 }
 
 data object ScreenWeightHistory : MyNavKey {

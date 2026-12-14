@@ -8,7 +8,7 @@ class NavigationHierarchyTest {
     fun drawerListsPriorityModulesFirstAndRemainingModulesAlphabetically() {
         assertEquals(
             listOf(
-                "Home", "体重", "ReadKeeper", "YT", "Lottery", "DiaryLoom", "Time", "M-W Builder", "识字",
+                "Home", "健康", "ReadKeeper", "YT", "Lottery", "DiaryLoom", "Time", "M-W Builder", "识字",
                 "Baidu", "Connect", "LeetKeeper", "理发", "Salesforce", "随机", "植物探险",
             ),
             allTopDestinations.map(MyNavKey::label),
