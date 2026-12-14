@@ -41,7 +41,7 @@ private class FakeHealthRepository(
         phase: ExercisePhase,
     ): Flow<ApiResult<HealthExerciseSettings>> = if (failNextMutation) {
         failNextMutation = false
-        flowOf(ApiResult.Error(RuntimeException("boom")))
+        flowOf(ApiResult.Error("boom"))
     } else {
         flowOf(ApiResult.Success(HealthExerciseSettings(weekdays, phase)))
     }
@@ -52,7 +52,7 @@ private class FakeHealthRepository(
         rounds: Int,
     ): Flow<ApiResult<HealthExerciseLog>> = if (failNextMutation) {
         failNextMutation = false
-        flowOf(ApiResult.Error(RuntimeException("boom")))
+        flowOf(ApiResult.Error("boom"))
     } else {
         flowOf(ApiResult.Success(HealthExerciseLog(date, phase, rounds)))
     }
