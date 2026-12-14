@@ -8,6 +8,10 @@ fun MyNavKey.topDestination(): MyNavKey = when (this) {
     ScreenWrittenZi,
     is ScreenZiHandwriting,
     ScreenZiGame,
+    ScreenEnglishLetters,
+    ScreenEnglishRead,
+    ScreenEnglishWrite,
+    ScreenEnglishGame,
     ScreenStoryList,
     is ScreenStoryDetail -> ScreenZi
     ScreenPlantDex,

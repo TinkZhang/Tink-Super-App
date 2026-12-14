@@ -55,6 +55,10 @@ class NavigationHierarchyTest {
         assertEquals(ScreenZi, ScreenWrittenZi.topDestination())
         assertEquals(ScreenZi, ScreenZiHandwriting("test-board").topDestination())
         assertEquals(ScreenZi, ScreenZiGame.topDestination())
+        assertEquals(ScreenZi, ScreenEnglishLetters.topDestination())
+        assertEquals(ScreenZi, ScreenEnglishRead.topDestination())
+        assertEquals(ScreenZi, ScreenEnglishWrite.topDestination())
+        assertEquals(ScreenZi, ScreenEnglishGame.topDestination())
     }
 
     @Test

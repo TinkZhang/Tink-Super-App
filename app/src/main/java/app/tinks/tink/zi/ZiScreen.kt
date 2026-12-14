@@ -48,15 +48,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+import app.tinks.tink.zi.english.ZiEnglishEntryCard
 import app.tinks.tink.zi.game.ZiTestGameEntryButton
 
 @Composable
 fun ZiScreen(
     viewModel: ZiViewModel,
+    englishReadCount: Int = 0,
+    englishWriteCount: Int = 0,
     onReadList: () -> Unit,
     onWrittenList: () -> Unit,
     onAddWritten: () -> Unit,
     onOpenTestGame: () -> Unit,
+    onOpenEnglishLetters: () -> Unit,
     onStoryListNavigation: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,11 +69,14 @@ fun ZiScreen(
     ZiDashboard(
         uiState = uiState,
         written = written,
+        englishReadCount = englishReadCount,
+        englishWriteCount = englishWriteCount,
         onEvent = viewModel::onEvent,
         onReadList = onReadList,
         onWrittenList = onWrittenList,
         onAddWritten = onAddWritten,
         onOpenTestGame = onOpenTestGame,
+        onOpenEnglishLetters = onOpenEnglishLetters,
         onRetryWritten = viewModel::refreshWritten,
         onStoryListNavigation = onStoryListNavigation,
     )
@@ -80,11 +87,14 @@ fun ZiScreen(
 internal fun ZiDashboard(
     uiState: ZiUiState,
     written: WrittenZiListState,
+    englishReadCount: Int = 0,
+    englishWriteCount: Int = 0,
     onEvent: (ZiEvent) -> Unit = {},
     onReadList: () -> Unit = {},
     onWrittenList: () -> Unit = {},
     onAddWritten: () -> Unit = {},
     onOpenTestGame: () -> Unit = {},
+    onOpenEnglishLetters: () -> Unit = {},
     onRetryWritten: () -> Unit = {},
     onStoryListNavigation: () -> Unit = {},
 ) {
@@ -141,6 +151,11 @@ internal fun ZiDashboard(
                                 uiState.allZis.isEmpty() && (uiState.isLoading || uiState.isNetworkError)
                             },
                             onClick = onOpenTestGame,
+                        )
+                        ZiEnglishEntryCard(
+                            readMasteredCount = englishReadCount,
+                            writeMasteredCount = englishWriteCount,
+                            onClick = onOpenEnglishLetters,
                         )
                     }
 

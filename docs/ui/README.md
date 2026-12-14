@@ -50,6 +50,10 @@ Use this source index and the native release gallery to understand the implement
 | 识字 dashboard | [ZiScreen.kt](../../app/src/main/java/app/tinks/tink/zi/ZiScreen.kt) |
 | 识字 · add characters | [AddZiDialog.kt](../../app/src/main/java/app/tinks/tink/zi/AddZiDialog.kt) |
 | 识字 · falling test game | [ZiGameScreen.kt](../../app/src/main/java/app/tinks/tink/zi/game/ZiGameScreen.kt) |
+| 识字 · 英语字母 A-Z | [EnglishLettersHubScreen.kt](../../app/src/main/java/app/tinks/tink/zi/english/EnglishLettersHubScreen.kt) |
+| 识字 · 读字母 | [EnglishReadScreen.kt](../../app/src/main/java/app/tinks/tink/zi/english/EnglishReadScreen.kt) |
+| 识字 · 写字母 | [EnglishWriteScreen.kt](../../app/src/main/java/app/tinks/tink/zi/english/EnglishWriteScreen.kt) |
+| 识字 · 字母导弹游戏 | [EnglishMissileGameScreen.kt](../../app/src/main/java/app/tinks/tink/zi/english/EnglishMissileGameScreen.kt) |
 | Learned characters | [LearntZiListScreen.kt](../../app/src/main/java/app/tinks/tink/zi/zilist/LearntZiListScreen.kt) |
 | Story list | [StoryListScreen.kt](../../app/src/main/java/app/tinks/tink/story/StoryListScreen.kt) |
 | Story detail | [StoryDetailScreen.kt](../../app/src/main/java/app/tinks/tink/story/StoryDetailScreen.kt) |

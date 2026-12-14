@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>识字模块 · 英语字母 A-Z 学习与导弹游戏 UI 原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5a667d;
+    --line: #dbe2ec;
+    --m3-bg: #faf9fc;
+    --m3-surface: #f1eff6;
+    --m3-primary: #3b5ba9;
+    --m3-primary-container: #dbe4ff;
+    --m3-on-primary-container: #112a6b;
+    --m3-secondary: #0f766e;
+    --m3-secondary-container: #ccf2ec;
+    --m3-on-secondary-container: #063d39;
+    --m3-tertiary: #9a4a00;
+    --m3-tertiary-container: #ffdfc2;
+    --m3-on-tertiary-container: #4a2100;
+    --m3-error: #ba1a1a;
+    --m3-error-container: #ffdad6;
+    --pixel-bg: #0b0e23;
+    --pixel-panel: #171c3a;
+    --pixel-hud: #121633;
+    --pixel-indigo: #6366f1;
+    --pixel-cyan: #38bdf8;
+    --pixel-gold: #facc15;
+    --pixel-green: #22c55e;
+    --pixel-orange: #f97316;
+    --pixel-rose: #f43f5e;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 18px 14px 36px;
+    line-height: 1.45;
+  }
+  .header {
+    max-width: 1020px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .header h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
+  .header .meta { font-size: 12px; color: var(--muted); }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #fcd34d;
+  }
+
+  .studio {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  /* Phone frame */
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .phone-bezel {
+    width: 344px;
+    background: #141722;
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28), inset 0 0 0 2px #2c324a;
+    position: relative;
+  }
+  .phone-notch {
+    width: 92px; height: 16px; background: #141722;
+    border-radius: 0 0 11px 11px;
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 50; display: flex; align-items: center; justify-content: center;
+  }
+  .phone-notch::after { content: ""; width: 36px; height: 4px; background: #2d334a; border-radius: 4px; }
+  .phone-screen {
+    width: 320px; height: 640px;
+    border-radius: 25px; overflow: hidden;
+    position: relative; background: var(--m3-bg);
+    display: flex; flex-direction: column;
+    user-select: none;
+  }
+  .phone-screen.dark-mode { background: var(--pixel-bg); color: #f8fafc; }
+  .viewport-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: var(--muted);
+    background: #e5eaf2; padding: 3px 9px; border-radius: 999px;
+  }
+
+  /* System bar */
+  .sys-bar {
+    height: 24px; padding: 4px 16px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10px; font-weight: 700; flex: none;
+  }
+  .top-app-bar {
+    height: 44px; padding: 0 10px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #e7e5ee; background: var(--m3-bg); flex: none;
+  }
+  .top-app-bar h2 { font-size: 16px; font-weight: 700; flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: transparent; color: var(--ink); cursor: pointer;
+    display: grid; place-items: center; font-size: 17px;
+  }
+  .icon-btn:hover { background: rgba(0,0,0,0.06); }
+  .screen-body {
+    flex: 1; overflow-y: auto; padding: 12px 14px 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .screen-body::-webkit-scrollbar { width: 4px; }
+  .screen-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  /* M3 cards */
+  .zi-card {
+    border-radius: 20px; padding: 11px 14px;
+    display: flex; align-items: center; gap: 11px;
+    cursor: pointer; transition: transform 0.12s;
+  }
+  .zi-card:active { transform: scale(0.985); }
+  .zi-card.read { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+  .zi-card.write { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+  .zi-card.english {
+    background: var(--m3-secondary-container); color: var(--m3-on-secondary-container);
+    border: 1.5px solid #5eead4;
+  }
+  .zi-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 900; flex: none;
+  }
+  .zi-card .label { font-size: 13px; font-weight: 700; }
+  .zi-card .num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .zi-card .sub { font-size: 11px; opacity: 0.82; }
+  .zi-plus {
+    width: 36px; height: 36px; border-radius: 50%; border: none;
+    color: #fff; font-size: 20px; font-weight: 700; display: grid; place-items: center; flex: none;
+  }
+  .pixel-entry {
+    border-radius: 16px; background: #1e1b4b; border: 2px solid #6366f1;
+    padding: 10px 12px; color: #fff; display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .pixel-entry .badge-box {
+    width: 34px; height: 34px; background: #f59e0b; border: 2px solid #fef08a;
+    color: #1e1b4b; font-weight: 900; font-size: 16px; display: grid; place-items: center; flex: none;
+  }
+  .pixel-entry .play-pill {
+    background: #22c55e; border: 2px solid #bbf7d0; color: #052e16;
+    font-family: ui-monospace, monospace; font-size: 11px; font-weight: 900;
+    padding: 4px 8px; border-radius: 4px; flex: none;
+  }
+  .review-card {
+    background: var(--m3-surface); border-radius: 18px; padding: 11px 12px;
+  }
+  .review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+  .review-tile {
+    background: #fff; border: 1px solid #d7dce5; border-radius: 10px;
+    height: 44px; display: grid; place-items: center; font-size: 22px; font-weight: 600;
+  }
+  .story-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .m3-btn {
+    height: 44px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    cursor: pointer; border: 1px solid #c4c9d4; background: #fff; color: var(--ink);
+  }
+  .m3-btn.tonal { background: var(--m3-primary-container); border-color: transparent; color: var(--m3-on-primary-container); }
+  .m3-btn.primary { background: var(--m3-secondary); border-color: transparent; color: #fff; }
+
+  /* English Hub */
+  .summary-strip {
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    color: #fff; border-radius: 18px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .summary-stat { text-align: center; flex: 1; }
+  .summary-stat strong { display: block; font-size: 19px; font-weight: 800; }
+  .summary-stat span { font-size: 10px; opacity: 0.9; }
+  .mode-card {
+    border-radius: 16px; padding: 11px 12px;
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    border: 1.5px solid transparent; transition: transform 0.1s;
+  }
+  .mode-card:active { transform: scale(0.985); }
+  .mode-card.read-mode { background: #e8f1ff; border-color: #93c5fd; color: #1e3a8a; }
+  .mode-card.write-mode { background: #fef3e2; border-color: #fdba74; color: #7c2d12; }
+  .mode-card.game-mode { background: #141936; border: 2px solid #38bdf8; color: #f8fafc; }
+  .mode-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center; font-size: 18px; flex: none;
+    background: rgba(255,255,255,0.88);
+  }
+  .mode-card.game-mode .mode-icon { background: #f97316; border: 2px solid #fed7aa; border-radius: 6px; }
+  .mode-card h3 { font-size: 14px; font-weight: 800; }
+  .mode-card p { font-size: 11px; opacity: 0.85; }
+  .mode-go { font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.75); flex: none; }
+  .mode-card.game-mode .mode-go { background: #22c55e; color: #052e16; border-radius: 4px; font-family: ui-monospace, monospace; }
+
+  .az-section-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .az-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .az-tile {
+    border-radius: 10px; padding: 5px 2px; text-align: center;
+    background: #fff; border: 1.5px solid #dce2ec; cursor: pointer;
+  }
+  .az-tile.mastered { background: #dcfce7; border-color: #4ade80; color: #14532d; }
+  .az-tile.weak { background: #fee2e2; border-color: #f87171; color: #7f1d1d; }
+  .az-tile.partial { background: #fef9c3; border-color: #facc15; color: #713f12; }
+  .az-tile .big { font-size: 13px; font-weight: 800; line-height: 1.1; }
+  .az-tile .dots { font-size: 8px; letter-spacing: 1px; margin-top: 2px; }
+
+  /* Chips */
+  .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid #cbd5e1; background: #fff; color: var(--muted); cursor: pointer;
+  }
+  .chip.active { background: var(--m3-secondary); color: #fff; border-color: var(--m3-secondary); }
+
+  /* Read Mode */
+  .flashcard {
+    background: #fff; border: 2px solid #cbd5e1; border-radius: 24px;
+    padding: 18px 14px 14px; text-align: center;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    position: relative;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+  .flashcard.hit { border-color: #22c55e; background: #f0fdf4; transform: scale(1.02); }
+  .flashcard.wrong { border-color: #f97316; background: #fff7ed; animation: shake 0.28s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .flashcard .glyph {
+    font-size: 74px; font-weight: 900; line-height: 1.05; color: #1e293b;
+    letter-spacing: 6px; margin: 6px 0;
+  }
+  .flashcard .ipa { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .speaker-btn {
+    position: absolute; top: 10px; right: 10px;
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid #cbd5e1;
+    background: #f8fafc; cursor: pointer; font-size: 15px; display: grid; place-items: center;
+  }
+  .voice-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 16px; padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .voice-row { display: flex; align-items: center; gap: 8px; }
+  .mic-circle {
+    width: 36px; height: 36px; border-radius: 50%; border: none;
+    background: #22c55e; color: #052e16; font-size: 16px; cursor: pointer;
+    display: grid; place-items: center; flex: none;
+    box-shadow: 0 0 0 4px rgba(34,197,94,0.22);
+  }
+  .mic-circle.muted { background: #475569; color: #e2e8f0; box-shadow: none; }
+  .meter { flex: 1; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); border-radius: 99px; transition: width 0.15s; }
+  .voice-msg { font-size: 11px; color: #93c5fd; font-weight: 600; }
+  .voice-msg.ok { color: #86efac; }
+  .voice-msg.warn { color: #fdba74; }
+
+  /* Write Mode */
+  .audio-prompt-card {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 1.5px solid #fb923c; border-radius: 18px; padding: 11px 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .play-audio-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: none;
+    background: #ea580c; color: #fff; font-size: 20px; cursor: pointer;
+    display: grid; place-items: center; flex: none;
+  }
+  .audio-prompt-card h3 { font-size: 13px; font-weight: 800; color: #7c2d12; }
+  .audio-prompt-card p { font-size: 11px; color: #9a3412; }
+  .board-wrap {
+    position: relative; width: 100%; height: 224px;
+    background: #ffffff; border: 2px solid #cbd5e1; border-radius: 18px; overflow: hidden;
+    touch-action: none;
+  }
+  .board-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .peek-overlay {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 112px; font-weight: 700; color: rgba(15, 118, 110, 0.14);
+    pointer-events: none; font-family: "Arial Rounded MT Bold", Arial, sans-serif;
+  }
+  .board-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .mini-btn {
+    padding: 6px 11px; border-radius: 999px; border: 1px solid #cbd5e1;
+    background: #fff; font-size: 11px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .mini-btn.accent { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .write-result {
+    min-height: 44px; border-radius: 14px; padding: 8px 11px;
+    background: #f1f5f9; border: 1px solid #dbe2ec;
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700;
+  }
+  .write-result.ok { background: #dcfce7; border-color: #4ade80; color: #14532d; }
+  .write-result.bad { background: #ffedd5; border-color: #fb923c; color: #9a3412; }
+
+  /* Pixel Game Mode */
+  .pixel-font { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .game-shell {
+    flex: 1; display: flex; flex-direction: column;
+    background: var(--pixel-bg); color: #f8fafc; position: relative; overflow: hidden;
+  }
+  .pixel-box {
+    background: var(--pixel-panel); border: 2px solid var(--pixel-indigo);
+    padding: 9px 10px;
+  }
+  .pixel-btn {
+    border: 2px solid #bbf7d0; background: #22c55e; color: #052e16;
+    font-family: ui-monospace, monospace; font-weight: 900; font-size: 13px;
+    padding: 9px 12px; cursor: pointer; text-align: center;
+  }
+  .pixel-btn.secondary { background: #1e2448; border-color: #64748b; color: #e2e8f0; }
+  .pixel-btn.cyan { background: #38bdf8; border-color: #bae6fd; color: #082f49; }
+  .pixel-btn.compact { padding: 5px 8px; font-size: 11px; }
+  .mission-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .mission-card {
+    min-width: 78px; background: #10142c; border: 2px solid #475569;
+    padding: 6px; text-align: center; cursor: pointer; flex: none;
+  }
+  .mission-card.selected { border-color: #facc15; background: #1e2348; }
+  .mission-card.locked { opacity: 0.45; }
+  .game-hud {
+    background: var(--pixel-hud); border-bottom: 2px solid #334155;
+    padding: 6px 9px; display: flex; flex-direction: column; gap: 5px; flex: none;
+  }
+  .hud-top { display: flex; align-items: center; justify-content: space-between; }
+  .game-canvas-wrap { flex: 1; position: relative; min-height: 0; }
+  .game-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+  .game-footer {
+    background: #101531; border-top: 2px solid #334155;
+    padding: 7px 9px 9px; display: flex; flex-direction: column; gap: 5px; flex: none;
+  }
+  .filter-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-family: ui-monospace, monospace;
+    background: #082f49; color: #7dd3fc; border: 1px solid #38bdf8;
+    padding: 2px 6px;
+  }
+
+  /* Inspector / Controls panel */
+  .controls-col {
+    flex: 1; min-width: 310px; max-width: 580px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .panel h3 { font-size: 14px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .nav-pill {
+    padding: 7px 11px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: #f8fafc; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .nav-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .sim-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+  .sim-btn {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink);
+  }
+  .sim-btn.good { background: #dcfce7; border-color: #4ade80; color: #14532d; }
+  .sim-btn.bad { background: #ffedd5; border-color: #fb923c; color: #9a3412; }
+  .sim-btn.info { background: #e0f2fe; border-color: #38bdf8; color: #075985; }
+  .notes-list { padding-left: 17px; font-size: 12.5px; color: #334155; display: grid; gap: 5px; }
+  .notes-list strong { color: var(--ink); }
+  .sub-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>识字模块 · 英语字母 A-Z 学习功能（本地存储）</h1>
+    <div class="meta">Tink-Super-App · docs/ui/drafts/zi-english-letters/index.html · 离线可交互原型</div>
+  </div>
+  <span class="status-pill" style="background:#dcfce7;color:#14532d;border-color:#4ade80">● approved</span>
+</div>
+
+<div class="studio">
+  <div class="phone-col">
+    <div class="phone-bezel">
+      <div class="phone-notch"></div>
+      <div id="phoneScreen" class="phone-screen"></div>
+    </div>
+    <span class="viewport-tag">320 × 640 Compact Viewport (Appium CI 基准)</span>
+  </div>
+
+  <div class="controls-col">
+    <div class="panel">
+      <h3>1. 切换页面与状态（或直接点击手机内按钮）</h3>
+      <div class="nav-pills" id="screenNav">
+        <button class="nav-pill active" data-screen="zi-dashboard">识字首页入口</button>
+        <button class="nav-pill" data-screen="az-hub">英语字母 A-Z 主页</button>
+        <button class="nav-pill" data-screen="mode-read">模式 1 · 读字母</button>
+        <button class="nav-pill" data-screen="mode-write">模式 2 · 写字母</button>
+        <button class="nav-pill" data-screen="game-lobby">模式 3 · 游戏大厅</button>
+        <button class="nav-pill" data-screen="game-play">模式 3 · 导弹实战</button>
+        <button class="nav-pill" data-screen="game-result">模式 3 · 闯关结算</button>
+      </div>
+      <div class="sub-note" id="simHint">提示：可直接点击手机屏幕中的「英语字母 A-Z」卡片进入完整流程。</div>
+      <div class="sim-grid" id="simControls"></div>
+    </div>
+
+    <div class="panel">
+      <h3>2. 本次设计要点与技术方案</h3>
+      <ul class="notes-list">
+        <li><strong>纯本地存储，零后端依赖：</strong>使用本地 <code>SharedPreferences</code> 记录 26 个字母的「会读 / 会写 / 待巩固」状态及导弹游戏关卡进度（最高关卡、星级、最高分、速度与大小写偏好）。</li>
+        <li><strong>模式 1 · 读字母（Read）：</strong>随机展示字母（支持 <code>大小写 Aa</code> / <code>随机单字</code> / <code>大写</code> / <code>小写</code>），离线英文语音识别实时判定；支持点击喇叭听标准发音，答对自动记录掌握并切下一题。</li>
+        <li><strong>模式 2 · 写字母（Write）：</strong>使用本机英文 <code>TextToSpeech</code> 朗读随机字母（可重复听、可点「偷看提示」显示浅色描红），在经典 <strong>英文四线三格</strong> 中手写，使用已集成的 ML Kit Digital Ink（<code>EN_US</code> 离线模型）识别判定。</li>
+        <li><strong>模式 3 · 字母导弹游戏（Game Mode）：</strong>沿用汉字游戏的 8-bit 像素太空视觉与关卡体系；底部新增 <strong>像素导弹发射台</strong>，读对字母时立刻锁定目标并 <strong>发射带火焰尾迹的制导导弹击落字母</strong>，触发像素烟花与连击加分。</li>
+        <li><strong>更精准的“仅字母语音”识别：</strong>下载离线英文 Sherpa-ONNX 流式模型（INT8）+ <code>modified_beam_search</code> 字母热词增强 + 音量门限 + <strong>严格单字母发音匹配</strong>（拒绝长句、非字母杂音和中文背景音，只认 26 个字母名及其标准同音，如 B/bee、C/see、W/double u）。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// Sample local A-Z progress data
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const IPA = {
+  A:'/eɪ/',B:'/biː/',C:'/siː/',D:'/diː/',E:'/iː/',F:'/ef/',G:'/dʒiː/',H:'/eɪtʃ/',I:'/aɪ/',
+  J:'/dʒeɪ/',K:'/keɪ/',L:'/el/',M:'/em/',N:'/en/',O:'/oʊ/',P:'/piː/',Q:'/kjuː/',R:'/ɑːr/',
+  S:'/es/',T:'/tiː/',U:'/juː/',V:'/viː/',W:'/ˈdʌb.əl.juː/',X:'/eks/',Y:'/waɪ/',Z:'/ziː/'
+};
+
+const localProgress = {};
+ALPHABET.forEach((ch, idx) => {
+  localProgress[ch] = {
+    readOk: idx < 16 && idx !== 6 && idx !== 10,
+    writeOk: idx < 11 && idx !== 6,
+    weak: ch === 'G' || ch === 'J' || ch === 'Q' || ch === 'W',
+  };
+});
+
+const appState = {
+  screen: 'zi-dashboard',
+  // Read mode
+  readCase: 'mixed', // mixed (default) | pair | upper | lower
+  readLetter: 'B',
+  readIsLower: true,
+  readCount: 5,
+  readListening: true,
+  readStatus: 'listening', // listening | hit | wrong | ignored
+  readMsg: '正在听你读字母… 仅接收英文字母发音',
+  readMicLevel: 42,
+  // Write mode
+  writeCase: 'any', // any (default) | upper | lower
+  writeLetter: 'G',
+  writePeek: false,
+  writeStrokes: [],
+  writeResult: 'idle', // idle | ok | bad | downloading
+  writeResultText: '听发音后，在四线三格中写出字母',
+  // Game mode
+  gameStage: 2,
+  gameUnlocked: 4,
+  gameSpeed: 'slow',
+  gameCase: 'mixed', // upper | lower | mixed
+  gameModel: 'ready', // ready | downloading | need
+  gameScore: 460,
+  gameCombo: 3,
+  gameHit: 4,
+  gameCompleted: 4,
+  gameTotal: 26,
+  gameFeedback: '正在听你读字母… 仅识别 A-Z 字母语音',
+  gameFilterTag: 'STRICT A-Z ONLY',
+};
+
+const MISSIONS = [
+  { num: 1, name: '水星前哨', sub: 'A-Z 热身', color: '#94a3b8', stars: 3 },
+  { num: 2, name: '火星防线', sub: '陨石拦截', color: '#ea580c', stars: 2 },
+  { num: 3, name: '木星轨道', sub: '导弹齐射', color: '#d97706', stars: 3 },
+  { num: 4, name: '土星光环', sub: '高速挑战', color: '#eab308', stars: 0 },
+  { num: 5, name: '海王星域', sub: '深空守卫', color: '#3b82f6', stars: 0 },
+];
+
+// Game animation loop state
+let gameRaf = null;
+let gameObj = null;
+
+function stopGameLoop() {
+  if (gameRaf) cancelAnimationFrame(gameRaf);
+  gameRaf = null;
+}
+
+function resetGamePlayState() {
+  gameObj = {
+    letter: 'M',
+    display: appState.gameCase === 'lower' ? 'm' : 'M',
+    x: 0.56,
+    y: 0.24,
+    locked: false,
+    wobble: 0,
+    turretAngle: 0,
+    missile: null, // { sx, sy, tx, ty, t, trail: [] }
+    particles: [],
+    floats: [],
+    stars: Array.from({length: 34}, (_, i) => ({
+      x: ((i * 73) % 97) / 100,
+      y: ((i * 41) % 83) / 100,
+      s: (i % 3) + 1,
+      p: i * 0.7
+    })),
+    lastTs: performance.now(),
+  };
+}
+
+function speakSample(text) {
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+}
+
+function countStats() {
+  let read = 0, write = 0, weak = 0;
+  ALPHABET.forEach(c => {
+    if (localProgress[c].readOk) read++;
+    if (localProgress[c].writeOk) write++;
+    if (localProgress[c].weak) weak++;
+  });
+  return { read, write, weak };
+}
+
+function navigate(screen) {
+  stopGameLoop();
+  appState.screen = screen;
+  document.querySelectorAll('#screenNav .nav-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.screen === screen);
+  });
+  render();
+}
+
+document.getElementById('screenNav').addEventListener('click', (e) => {
+  const btn = e.target.closest('.nav-pill');
+  if (btn) navigate(btn.dataset.screen);
+});
+
+function render() {
+  const root = document.getElementById('phoneScreen');
+  const isDark = appState.screen.startsWith('game-');
+  root.className = 'phone-screen' + (isDark ? ' dark-mode' : '');
+
+  if (appState.screen === 'zi-dashboard') renderZiDashboard(root);
+  else if (appState.screen === 'az-hub') renderAzHub(root);
+  else if (appState.screen === 'mode-read') renderReadMode(root);
+  else if (appState.screen === 'mode-write') renderWriteMode(root);
+  else if (appState.screen === 'game-lobby') renderGameLobby(root);
+  else if (appState.screen === 'game-play') renderGamePlay(root);
+  else if (appState.screen === 'game-result') renderGameResult(root);
+
+  renderSimControls();
+}
+
+function sysBarHtml(dark = false) {
+  return `<div class="sys-bar" style="color:${dark ? '#cbd5e1' : '#334155'}"><span>9:41</span><span>5G 100%</span></div>`;
+}
+
+function renderZiDashboard(root) {
+  const stats = countStats();
+  root.innerHTML = `
+    ${sysBarHtml()}
+    <div class="top-app-bar">
+      <button class="icon-btn" title="菜单">☰</button>
+      <h2>识字</h2>
+      <button class="icon-btn" title="更多">⋮</button>
+    </div>
+    <div class="screen-body">
+      <div class="zi-card read">
+        <div class="zi-icon" style="color:var(--m3-primary)">📖</div>
+        <div style="flex:1">
+          <div class="label">会读汉字</div>
+          <div class="num">126</div>
+        </div>
+        <button class="zi-plus" style="background:var(--m3-primary)">+</button>
+      </div>
+
+      <div class="zi-card write">
+        <div class="zi-icon" style="color:var(--m3-tertiary)">✎</div>
+        <div style="flex:1">
+          <div class="label">会写汉字</div>
+          <div class="num">38</div>
+        </div>
+        <button class="zi-plus" style="background:var(--m3-tertiary)">+</button>
+      </div>
+
+      <div class="pixel-entry" onclick="navigate('game-lobby')">
+        <div class="badge-box">字</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:800">汉字掉落测试</div>
+          <div style="font-size:10px;color:#c7d2fe">太阳系闯关 · 语音烟花 · 20字一关</div>
+        </div>
+        <div class="play-pill">测试 ▶</div>
+      </div>
+
+      <div class="zi-card english" id="openEnglishEntry">
+        <div class="zi-icon" style="color:var(--m3-secondary);font-size:15px">Aa</div>
+        <div style="flex:1">
+          <div class="label">英语字母 A-Z <span style="font-size:10px;background:#0f766e;color:#fff;padding:1px 6px;border-radius:99px;margin-left:3px">NEW</span></div>
+          <div class="sub">读字母 · 写字母 · 字母导弹游戏（本地）</div>
+          <div style="font-size:11px;font-weight:800;margin-top:2px">会读 ${stats.read}/26 · 会写 ${stats.write}/26</div>
+        </div>
+        <span style="font-size:18px;font-weight:800">›</span>
+      </div>
+
+      <div class="review-card">
+        <div style="font-size:13px;font-weight:700">复习汉字</div>
+        <div class="review-grid">
+          <div class="review-tile">森</div>
+          <div class="review-tile">桥</div>
+          <div class="review-tile">星</div>
+        </div>
+      </div>
+
+      <div class="story-row">
+        <button class="m3-btn">≡ 故事列表</button>
+        <button class="m3-btn tonal">✦ 生成故事</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('openEnglishEntry').onclick = () => navigate('az-hub');
+}
+
+function renderAzHub(root) {
+  const stats = countStats();
+  root.innerHTML = `
+    ${sysBarHtml()}
+    <div class="top-app-bar">
+      <button class="icon-btn" id="backToZi">←</button>
+      <h2>英语字母 A-Z</h2>
+    </div>
+    <div class="screen-body">
+      <div class="summary-strip">
+        <div class="summary-stat"><strong>${stats.read}/26</strong><span>会读字母</span></div>
+        <div class="summary-stat"><strong>${stats.write}/26</strong><span>会写字母</span></div>
+        <div class="summary-stat"><strong>${stats.weak}</strong><span>待巩固</span></div>
+      </div>
+
+      <div class="mode-card read-mode" onclick="navigate('mode-read')">
+        <div class="mode-icon">🎤</div>
+        <div style="flex:1">
+          <h3>读字母 · Read</h3>
+          <p>随机大小写卡片 · 离线语音识别</p>
+        </div>
+        <span class="mode-go">开始</span>
+      </div>
+
+      <div class="mode-card write-mode" onclick="navigate('mode-write')">
+        <div class="mode-icon">✍️</div>
+        <div style="flex:1">
+          <h3>写字母 · Write</h3>
+          <p>听发音写字母 · 四线三格手写识别</p>
+        </div>
+        <span class="mode-go">练习</span>
+      </div>
+
+      <div class="mode-card game-mode" onclick="navigate('game-lobby')">
+        <div class="mode-icon">🚀</div>
+        <div style="flex:1">
+          <h3>字母导弹游戏 · Missile</h3>
+          <p>精准字母语音锁定 · 发射导弹击落</p>
+        </div>
+        <span class="mode-go">开战 ▶</span>
+      </div>
+
+      <div class="az-section-head">
+        <span>本地字母进度（点击听读音）</span>
+        <span>绿=掌握 黄=半掌握 红=待练</span>
+      </div>
+      <div class="az-grid" id="azGrid">
+        ${ALPHABET.map(ch => {
+          const st = localProgress[ch];
+          const cls = st.weak ? 'weak' : (st.readOk && st.writeOk ? 'mastered' : (st.readOk || st.writeOk ? 'partial' : ''));
+          return `<div class="az-tile ${cls}" data-ch="${ch}">
+            <div class="big">${ch}${ch.toLowerCase()}</div>
+            <div class="dots">${st.readOk ? '读' : '·'}${st.writeOk ? '写' : '·'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('backToZi').onclick = () => navigate('zi-dashboard');
+  document.getElementById('azGrid').addEventListener('click', e => {
+    const tile = e.target.closest('.az-tile');
+    if (tile) speakSample(tile.dataset.ch);
+  });
+}
+
+function renderReadMode(root) {
+  const ch = appState.readLetter;
+  const display = appState.readCase === 'pair'
+    ? `${ch} ${ch.toLowerCase()}`
+    : appState.readCase === 'upper'
+      ? ch
+      : appState.readCase === 'lower'
+        ? ch.toLowerCase()
+        : (appState.readIsLower ? ch.toLowerCase() : ch);
+
+  const cardClass = appState.readStatus === 'hit' ? 'flashcard hit' : appState.readStatus === 'wrong' ? 'flashcard wrong' : 'flashcard';
+  const msgClass = appState.readStatus === 'hit' ? 'voice-msg ok' : (appState.readStatus === 'wrong' || appState.readStatus === 'ignored') ? 'voice-msg warn' : 'voice-msg';
+
+  root.innerHTML = `
+    ${sysBarHtml()}
+    <div class="top-app-bar">
+      <button class="icon-btn" onclick="navigate('az-hub')">←</button>
+      <h2>读字母 · Read</h2>
+      <span style="font-size:12px;font-weight:800;color:var(--m3-secondary)">${appState.readCount}/26</span>
+    </div>
+    <div class="screen-body">
+      <div class="chip-row" id="readCaseRow">
+        ${[['pair','大小写 Aa'],['mixed','随机单字'],['upper','仅大写'],['lower','仅小写']].map(([k,l]) =>
+          `<button class="chip ${appState.readCase === k ? 'active' : ''}" data-k="${k}">${l}</button>`
+        ).join('')}
+      </div>
+
+      <div class="${cardClass}">
+        <button class="speaker-btn" id="readSpeakBtn" title="听示范发音">🔊</button>
+        <div style="font-size:11px;font-weight:700;color:var(--muted)">请大声读出这个字母</div>
+        <div class="glyph">${display}</div>
+        <div class="ipa">${IPA[ch]} · ${localProgress[ch].readOk ? '已掌握' : '学习中'}</div>
+      </div>
+
+      <div class="voice-box">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="filter-pill">● 离线英文 ASR · 仅字母模式</span>
+          <span style="font-size:10px;color:#94a3b8">${appState.readListening ? '聆听中' : '已静音'}</span>
+        </div>
+        <div class="voice-row">
+          <button class="mic-circle ${appState.readListening ? '' : 'muted'}" id="toggleReadMic">${appState.readListening ? '🎤' : '🔇'}</button>
+          <div class="meter"><i style="width:${appState.readListening ? appState.readMicLevel : 0}%"></i></div>
+        </div>
+        <div class="${msgClass}">${appState.readMsg}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto">
+        <button class="m3-btn" id="readSkipBtn">跳过并标待练</button>
+        <button class="m3-btn primary" id="readNextBtn">换一个字母 →</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('readCaseRow').onclick = (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    appState.readCase = b.dataset.k;
+    render();
+  };
+  document.getElementById('readSpeakBtn').onclick = () => speakSample(ch);
+  document.getElementById('toggleReadMic').onclick = () => {
+    appState.readListening = !appState.readListening;
+    appState.readMsg = appState.readListening ? '正在听你读字母… 仅接收英文字母发音' : '麦克风已暂停，点击恢复';
+    render();
+  };
+  document.getElementById('readSkipBtn').onclick = () => {
+    localProgress[ch].weak = true;
+    nextReadLetter();
+  };
+  document.getElementById('readNextBtn').onclick = nextReadLetter;
+}
+
+function nextReadLetter() {
+  const pool = ALPHABET.filter(c => c !== appState.readLetter);
+  appState.readLetter = pool[Math.floor(Math.random() * pool.length)];
+  appState.readIsLower = Math.random() > 0.5;
+  appState.readStatus = 'listening';
+  appState.readMsg = '正在听你读字母… 仅接收英文字母发音';
+  appState.readMicLevel = 30 + Math.floor(Math.random() * 40);
+  render();
+}
+
+function renderWriteMode(root) {
+  const ch = appState.writeLetter;
+  const targetGlyph = appState.writeCase === 'lower' ? ch.toLowerCase() : ch;
+  const promptTitle = appState.writeCase === 'upper'
+    ? '请写出听到的【大写】字母'
+    : appState.writeCase === 'lower'
+      ? '请写出听到的【小写】字母'
+      : '请写出听到的字母（大小写均可）';
+
+  const resClass = appState.writeResult === 'ok' ? 'write-result ok' : appState.writeResult === 'bad' ? 'write-result bad' : 'write-result';
+
+  root.innerHTML = `
+    ${sysBarHtml()}
+    <div class="top-app-bar">
+      <button class="icon-btn" onclick="navigate('az-hub')">←</button>
+      <h2>写字母 · Write</h2>
+      <span style="font-size:12px;font-weight:800;color:#ea580c">本地记录</span>
+    </div>
+    <div class="screen-body" style="gap:9px">
+      <div class="chip-row" id="writeCaseRow">
+        ${[['upper','写大写 A-Z'],['lower','写小写 a-z'],['any','不限大小写']].map(([k,l]) =>
+          `<button class="chip ${appState.writeCase === k ? 'active' : ''}" data-k="${k}">${l}</button>`
+        ).join('')}
+      </div>
+
+      <div class="audio-prompt-card">
+        <button class="play-audio-btn" id="writeSpeakBtn" title="播放发音">🔊</button>
+        <div style="flex:1">
+          <h3>${promptTitle}</h3>
+          <p>点击喇叭可重复听发音（本机英文 TTS）</p>
+        </div>
+        <button class="mini-btn" id="peekToggleBtn">${appState.writePeek ? '隐藏' : '提示'}</button>
+      </div>
+
+      <div class="board-wrap">
+        <canvas id="writeCanvas" width="292" height="224"></canvas>
+        ${appState.writePeek ? `<div class="peek-overlay">${targetGlyph}</div>` : ''}
+      </div>
+
+      <div class="board-actions">
+        <div style="display:flex;gap:6px">
+          <button class="mini-btn" id="writeUndoBtn">撤销一笔</button>
+          <button class="mini-btn" id="writeClearBtn">清空</button>
+        </div>
+        <button class="mini-btn accent" id="writeNextBtn">下一题 →</button>
+      </div>
+
+      <div class="${resClass}">
+        <span>${appState.writeResultText}</span>
+        ${appState.writeResult === 'ok' ? '<span>★</span>' : ''}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('writeCaseRow').onclick = (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    appState.writeCase = b.dataset.k;
+    render();
+  };
+  document.getElementById('writeSpeakBtn').onclick = () => {
+    const spoken = appState.writeCase === 'upper' ? `Capital ${ch}` : appState.writeCase === 'lower' ? `Lowercase ${ch}` : ch;
+    speakSample(spoken);
+  };
+  document.getElementById('peekToggleBtn').onclick = () => {
+    appState.writePeek = !appState.writePeek;
+    render();
+  };
+  document.getElementById('writeUndoBtn').onclick = () => {
+    appState.writeStrokes.pop();
+    drawWriteBoard();
+  };
+  document.getElementById('writeClearBtn').onclick = () => {
+    appState.writeStrokes = [];
+    appState.writeResult = 'idle';
+    appState.writeResultText = '听发音后，在四线三格中写出字母';
+    render();
+  };
+  document.getElementById('writeNextBtn').onclick = () => {
+    const pool = ALPHABET.filter(c => c !== appState.writeLetter);
+    appState.writeLetter = pool[Math.floor(Math.random() * pool.length)];
+    appState.writeStrokes = [];
+    appState.writePeek = false;
+    appState.writeResult = 'idle';
+    appState.writeResultText = '已切换新字母，请先听发音再书写';
+    render();
+  };
+
+  initWriteCanvas();
+}
+
+function initWriteCanvas() {
+  const canvas = document.getElementById('writeCanvas');
+  if (!canvas) return;
+  let drawing = false;
+  let currentStroke = null;
+
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+  };
+
+  const onDown = (e) => {
+    e.preventDefault();
+    drawing = true;
+    currentStroke = [getPos(e)];
+    appState.writeStrokes.push(currentStroke);
+    drawWriteBoard();
+  };
+  const onMove = (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    currentStroke.push(getPos(e));
+    drawWriteBoard();
+  };
+  const onUp = () => {
+    if (!drawing) return;
+    drawing = false;
+    appState.writeResult = 'idle';
+    appState.writeResultText = '正在使用 ML Kit (EN_US) 识别手写…（可点右侧模拟按钮）';
+    const box = document.querySelector('.write-result span');
+    if (box) box.textContent = appState.writeResultText;
+  };
+
+  canvas.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  canvas.addEventListener('touchstart', onDown, { passive: false });
+  canvas.addEventListener('touchmove', onMove, { passive: false });
+  canvas.addEventListener('touchend', onUp);
+  drawWriteBoard();
+}
+
+function drawWriteBoard() {
+  const canvas = document.getElementById('writeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Classic English 4-line 3-space (四线三格)
+  const ys = [36, 92, 148, 204];
+  ys.forEach((y, i) => {
+    ctx.beginPath();
+    ctx.setLineDash(i === 1 ? [6, 5] : []);
+    ctx.strokeStyle = i === 2 ? '#f87171' : '#94a3b8';
+    ctx.lineWidth = i === 2 ? 1.8 : 1.2;
+    ctx.moveTo(14, y);
+    ctx.lineTo(w - 14, y);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Strokes
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  appState.writeStrokes.forEach(stroke => {
+    if (stroke.length === 0) return;
+    ctx.beginPath();
+    ctx.moveTo(stroke[0].x, stroke[0].y);
+    for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+    ctx.stroke();
+  });
+}
+
+function renderGameLobby(root) {
+  const modelBanner = appState.gameModel === 'ready'
+    ? { bg: '#0f172a', border: '#22c55e', color: '#86efac', text: '离线英文语音模型已就绪 · 仅识别字母语音' }
+    : appState.gameModel === 'downloading'
+      ? { bg: '#0b2239', border: '#38bdf8', color: '#7dd3fc', text: '正在下载英文语音包 28.4 / 44.0 MB (64%)…' }
+      : { bg: '#271b08', border: '#facc15', color: '#fef08a', text: '首次使用需下载离线英文语音包 (~44MB)' };
+
+  root.innerHTML = `
+    ${sysBarHtml(true)}
+    <div class="game-shell">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px 4px">
+        <button class="pixel-btn secondary compact" onclick="navigate('az-hub')">← 返回</button>
+        <span class="pixel-font" style="font-size:12px;font-weight:900;color:#38bdf8">A-Z MISSILE</span>
+        <span class="pixel-font" style="font-size:11px;color:#facc15">HI 2480</span>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:6px 10px 12px;display:flex;flex-direction:column;gap:9px">
+        <div class="pixel-box" style="text-align:center;border-color:#38bdf8">
+          <div class="pixel-font" style="font-size:16px;font-weight:900;color:#facc15">🚀 字母导弹保卫战</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px">大声读出掉落字母 · 导弹自动锁定击落！</div>
+        </div>
+
+        <div class="pixel-box">
+          <div class="pixel-font" style="font-size:11px;color:#94a3b8;margin-bottom:6px">选择防线关卡（本地保存）</div>
+          <div class="mission-row">
+            ${MISSIONS.map(m => {
+              const locked = m.num > appState.gameUnlocked;
+              const sel = m.num === appState.gameStage;
+              return `<div class="mission-card ${sel ? 'selected' : ''} ${locked ? 'locked' : ''}" data-stage="${m.num}">
+                <div style="width:18px;height:18px;margin:0 auto 4px;background:${m.color};border:2px solid #fff"></div>
+                <div class="pixel-font" style="font-size:10px;font-weight:800">${m.name}</div>
+                <div style="font-size:9px;color:#facc15;margin-top:2px">${locked ? '🔒' : ('★'.repeat(m.stars) + '☆'.repeat(3-m.stars))}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="pixel-box" style="display:grid;gap:7px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="pixel-font" style="font-size:11px;color:#94a3b8">字母形态</span>
+            <div style="display:flex;gap:4px">
+              ${[['upper','大写'],['lower','小写'],['mixed','混合']].map(([k,l]) =>
+                `<button class="pixel-btn compact ${appState.gameCase===k?'cyan':'secondary'}" data-gcase="${k}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="pixel-font" style="font-size:11px;color:#94a3b8">掉落速度</span>
+            <div style="display:flex;gap:4px">
+              ${[['slow','慢速'],['normal','标准'],['fast','挑战']].map(([k,l]) =>
+                `<button class="pixel-btn compact ${appState.gameSpeed===k?'cyan':'secondary'}" data-gspeed="${k}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div style="background:${modelBanner.bg};border:2px solid ${modelBanner.border};padding:8px 9px">
+          <div class="pixel-font" style="font-size:10.5px;color:${modelBanner.color}">${modelBanner.text}</div>
+          ${appState.gameModel === 'downloading' ? `<div style="height:8px;background:#0b0e23;border:1px solid #38bdf8;margin-top:6px"><div style="width:64%;height:100%;background:#38bdf8"></div></div>` : ''}
+        </div>
+
+        <button class="pixel-btn" style="width:100%;margin-top:auto" id="startGameBtn">🚀 发射开始 ▶</button>
+      </div>
+    </div>
+  `;
+
+  root.querySelectorAll('.mission-card:not(.locked)').forEach(el => {
+    el.onclick = () => { appState.gameStage = Number(el.dataset.stage); render(); };
+  });
+  root.querySelectorAll('[data-gcase]').forEach(el => {
+    el.onclick = () => { appState.gameCase = el.dataset.gcase; render(); };
+  });
+  root.querySelectorAll('[data-gspeed]').forEach(el => {
+    el.onclick = () => { appState.gameSpeed = el.dataset.gspeed; render(); };
+  });
+  document.getElementById('startGameBtn').onclick = () => {
+    resetGamePlayState();
+    navigate('game-play');
+  };
+}
+
+function renderGamePlay(root) {
+  if (!gameObj) resetGamePlayState();
+  const mission = MISSIONS[appState.gameStage - 1] || MISSIONS[0];
+  root.innerHTML = `
+    ${sysBarHtml(true)}
+    <div class="game-shell">
+      <div class="game-hud">
+        <div class="hud-top">
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="pixel-btn secondary compact" onclick="navigate('game-lobby')">❚❚</button>
+            <span class="pixel-font" style="font-size:11px;padding:2px 6px;background:#1e2448;border:2px solid ${mission.color}">${mission.name}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            ${appState.gameCombo >= 2 ? `<span class="pixel-font" id="hudCombo" style="font-size:10px;font-weight:900;background:#f97316;border:1.5px solid #fed7aa;padding:1px 5px">x${appState.gameCombo}</span>` : `<span id="hudCombo"></span>`}
+            <span class="pixel-font" id="hudScore" style="font-size:17px;font-weight:900;color:#facc15">${String(appState.gameScore).padStart(4,'0')}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="pixel-font" id="hudProg" style="font-size:10px">${appState.gameCompleted + 1}/${appState.gameTotal}</span>
+          <div style="flex:1;height:8px;background:#0b0e23;border:1.5px solid #475569;padding:1px">
+            <div id="hudBar" style="height:100%;width:${(appState.gameCompleted/appState.gameTotal)*100}%;background:#38bdf8"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-canvas-wrap">
+        <canvas id="gameCanvas" width="320" height="450"></canvas>
+      </div>
+
+      <div class="game-footer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="filter-pill">🎯 仅接收英文字母语音</span>
+          <span class="pixel-font" style="font-size:10px;color:#86efac">MIC LIVE</span>
+        </div>
+        <div id="gameFeedback" class="pixel-font" style="font-size:11px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${appState.gameFeedback}</div>
+      </div>
+    </div>
+  `;
+  startGameLoop();
+}
+
+function fireMissileAtCurrent() {
+  if (!gameObj || gameObj.locked) return;
+  gameObj.locked = true;
+  gameObj.missile = {
+    sx: 0.5,
+    sy: 0.87,
+    tx: gameObj.x,
+    ty: gameObj.y,
+    t: 0,
+    trail: []
+  };
+  appState.gameFeedback = `🎯 锁定字母 ${gameObj.letter}！导弹发射！`;
+  const fb = document.getElementById('gameFeedback');
+  if (fb) fb.textContent = appState.gameFeedback;
+}
+
+function startGameLoop() {
+  stopGameLoop();
+  const canvas = document.getElementById('gameCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  gameObj.lastTs = performance.now();
+
+  function frame(now) {
+    if (appState.screen !== 'game-play') return;
+    const dt = Math.min(0.05, (now - gameObj.lastTs) / 1000);
+    gameObj.lastTs = now;
+
+    // Update falling tile
+    if (!gameObj.locked) {
+      const speed = appState.gameSpeed === 'fast' ? 0.14 : appState.gameSpeed === 'normal' ? 0.1 : 0.065;
+      gameObj.y += speed * dt;
+      if (gameObj.y > 0.78) {
+        // Loop gently in prototype demo
+        gameObj.y = 0.14;
+      }
+    }
+    if (gameObj.wobble > 0) gameObj.wobble = Math.max(0, gameObj.wobble - dt);
+
+    // Aim turret smoothly toward target
+    const dx = (gameObj.x - 0.5) * canvas.width;
+    const dy = (gameObj.y - 0.88) * canvas.height;
+    gameObj.turretAngle = Math.atan2(dx, -dy);
+
+    // Update missile
+    if (gameObj.missile) {
+      const m = gameObj.missile;
+      m.t += dt * 3.6; // ~0.28s punchy missile flight
+      const ease = 1 - Math.pow(1 - Math.min(1, m.t), 2);
+      const mx = m.sx + (m.tx - m.sx) * ease;
+      const my = m.sy + (m.ty - m.sy) * ease;
+      m.trail.push({ x: mx, y: my, life: 0.28 });
+      m.trail = m.trail.map(p => ({ ...p, life: p.life - dt })).filter(p => p.life > 0);
+
+      if (m.t >= 1) {
+        // Impact explosion!
+        const colors = ['#facc15', '#38bdf8', '#f97316', '#22c55e', '#f43f5e', '#ffffff'];
+        for (let i = 0; i < 28; i++) {
+          const ang = (Math.PI * 2 * i) / 28 + Math.random() * 0.2;
+          const spd = 60 + Math.random() * 140;
+          gameObj.particles.push({
+            x: m.tx * canvas.width,
+            y: m.ty * canvas.height,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            c: colors[i % colors.length],
+            s: 4 + (i % 3) * 2,
+            life: 0.75
+          });
+        }
+        appState.gameCombo += 1;
+        const pts = 100 + Math.min(appState.gameCombo, 5) * 20;
+        appState.gameScore += pts;
+        appState.gameHit += 1;
+        appState.gameCompleted = (appState.gameCompleted + 1) % appState.gameTotal;
+        gameObj.floats.push({
+          x: m.tx * canvas.width,
+          y: m.ty * canvas.height,
+          text: `+${pts} 💥`,
+          life: 0.9
+        });
+
+        // Update HUD
+        const hs = document.getElementById('hudScore');
+        if (hs) hs.textContent = String(appState.gameScore).padStart(4, '0');
+        const hp = document.getElementById('hudProg');
+        if (hp) hp.textContent = `${appState.gameCompleted + 1}/${appState.gameTotal}`;
+        const hb = document.getElementById('hudBar');
+        if (hb) hb.style.width = `${(appState.gameCompleted/appState.gameTotal)*100}%`;
+        const hc = document.getElementById('hudCombo');
+        if (hc) {
+          hc.textContent = `x${appState.gameCombo}`;
+          hc.style.cssText = 'font-size:10px;font-weight:900;background:#f97316;border:1.5px solid #fed7aa;padding:1px 5px';
+        }
+
+        // Spawn next random letter
+        const pool = ALPHABET.filter(c => c !== gameObj.letter);
+        const nextL = pool[Math.floor(Math.random() * pool.length)];
+        gameObj.letter = nextL;
+        gameObj.display = appState.gameCase === 'lower'
+          ? nextL.toLowerCase()
+          : appState.gameCase === 'upper'
+            ? nextL
+            : (Math.random() > 0.5 ? nextL : nextL.toLowerCase());
+        gameObj.x = 0.22 + Math.random() * 0.56;
+        gameObj.y = 0.14;
+        gameObj.locked = false;
+        gameObj.missile = null;
+        appState.gameFeedback = `击中！请读出下一个字母`;
+        const fb = document.getElementById('gameFeedback');
+        if (fb) fb.textContent = appState.gameFeedback;
+      }
+    }
+
+    // Update particles & floating text
+    gameObj.particles.forEach(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 180 * dt;
+      p.life -= dt;
+    });
+    gameObj.particles = gameObj.particles.filter(p => p.life > 0);
+    gameObj.floats.forEach(f => { f.y -= 42 * dt; f.life -= dt; });
+    gameObj.floats = gameObj.floats.filter(f => f.life > 0);
+
+    // Draw scene
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#0b0e23';
+    ctx.fillRect(0, 0, W, H);
+
+    // Twinkling pixel stars
+    gameObj.stars.forEach(st => {
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.002 + st.p));
+      ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+      ctx.fillRect(Math.round(st.x * W), Math.round(st.y * H), st.s, st.s);
+    });
+
+    // Ground defense wall
+    const wallY = H - 46;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, wallY, W, 46);
+    for (let bx = 0; bx < W; bx += 20) {
+      ctx.fillStyle = (bx / 20) % 2 === 0 ? '#334155' : '#475569';
+      ctx.fillRect(bx, wallY, 18, 8);
+    }
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(0, wallY, W, 2);
+
+    // Falling letter tile
+    const wobX = gameObj.wobble > 0 ? Math.sin(gameObj.wobble * 55) * 6 : 0;
+    const tx = Math.round(gameObj.x * W + wobX);
+    const ty = Math.round(gameObj.y * H);
+    const box = 66;
+    ctx.fillStyle = gameObj.locked ? '#31102f' : '#171c3a';
+    ctx.fillRect(tx - box/2, ty - box/2, box, box);
+    ctx.strokeStyle = gameObj.locked ? '#f43f5e' : '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(tx - box/2, ty - box/2, box, box);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 38px "Arial Rounded MT Bold", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(gameObj.display, tx, ty + 2);
+
+    // Target lock reticle when missile is incoming
+    if (gameObj.locked) {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2;
+      const r = box / 2 + 8;
+      ctx.strokeRect(tx - r, ty - r, r * 2, r * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.fillText('LOCKED', tx, ty - r - 6);
+    }
+
+    // Pixel missile launcher turret at bottom center
+    const cx = W / 2, cy = wallY - 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(gameObj.turretAngle);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(-6, -24, 12, 22);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-3, -27, 6, 6);
+    ctx.restore();
+    // Base dome
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(cx - 22, cy - 8, 44, 16);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(cx - 10, cy - 4, 20, 6);
+
+    // Missile + pixel flame trail
+    if (gameObj.missile) {
+      const m = gameObj.missile;
+      m.trail.forEach((pt, idx) => {
+        const sz = 4 + (idx % 3) * 2;
+        ctx.fillStyle = idx % 2 === 0 ? '#f97316' : '#facc15';
+        ctx.fillRect(pt.x * W - sz/2, pt.y * H - sz/2, sz, sz);
+      });
+      const ease = 1 - Math.pow(1 - Math.min(1, m.t), 2);
+      const mx = (m.sx + (m.tx - m.sx) * ease) * W;
+      const my = (m.sy + (m.ty - m.sy) * ease) * H;
+      const ang = Math.atan2((m.tx - m.sx) * W, -(m.ty - m.sy) * H);
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(ang);
+      // Missile body
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-4, -10, 8, 16);
+      // Red warhead nose
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-4, -14, 8, 5);
+      // Fins
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-8, 2, 4, 5);
+      ctx.fillRect(4, 2, 4, 5);
+      // Exhaust flame
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-3, 6, 6, 7);
+      ctx.restore();
+    }
+
+    // Explosion particles
+    gameObj.particles.forEach(p => {
+      ctx.fillStyle = p.c;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+    });
+
+    // Floating score text
+    gameObj.floats.forEach(f => {
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 15px ui-monospace, monospace';
+      ctx.fillText(f.text, f.x, f.y);
+    });
+
+    gameRaf = requestAnimationFrame(frame);
+  }
+  gameRaf = requestAnimationFrame(frame);
+}
+
+function renderGameResult(root) {
+  root.innerHTML = `
+    ${sysBarHtml(true)}
+    <div class="game-shell" style="padding:14px 12px;gap:10px;overflow-y:auto">
+      <div class="pixel-box" style="text-align:center;border-color:#facc15">
+        <div class="pixel-font" style="font-size:12px;color:#38bdf8">火星防线 · 防守完成</div>
+        <div style="font-size:28px;color:#facc15;letter-spacing:6px;margin:4px 0">★★★</div>
+        <div class="pixel-font" style="font-size:22px;font-weight:900;color:#fff">2,640 分</div>
+        <div class="pixel-font" style="font-size:11px;color:#94a3b8;margin-top:3px">命中 24/26 (92%) · 最高连击 x11</div>
+      </div>
+
+      <div class="pixel-box" style="border-color:#f43f5e">
+        <div class="pixel-font" style="font-size:11px;color:#fda4af;margin-bottom:6px">漏掉的字母（已自动记入本地待巩固）</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="background:#2a1220;border:2px solid #f43f5e;padding:6px 10px;text-align:center">
+            <div style="font-size:20px;font-weight:900">G g</div>
+            <div class="pixel-font" style="font-size:9px;color:#fda4af">/dʒiː/</div>
+          </div>
+          <div style="background:#2a1220;border:2px solid #f43f5e;padding:6px 10px;text-align:center">
+            <div style="font-size:20px;font-weight:900">Q q</div>
+            <div class="pixel-font" style="font-size:9px;color:#fda4af">/kjuː/</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:8px;margin-top:auto">
+        <button class="pixel-btn" onclick="appState.gameStage=3;resetGamePlayState();navigate('game-play')">🚀 下一关 · 木星轨道 ▶</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="pixel-btn secondary" onclick="resetGamePlayState();navigate('game-play')">再玩一次</button>
+          <button class="pixel-btn secondary" onclick="navigate('az-hub')">返回字母主页</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSimControls() {
+  const hint = document.getElementById('simHint');
+  const box = document.getElementById('simControls');
+  box.innerHTML = '';
+
+  if (appState.screen === 'zi-dashboard') {
+    hint.textContent = '识字首页新增「英语字母 A-Z」本地入口卡片，不影响原有汉字与故事功能。';
+  } else if (appState.screen === 'az-hub') {
+    hint.textContent = '字母主页展示纯本地 A-Z 掌握进度与 3 种学习模式入口，点击下方字母格可试听发音。';
+  } else if (appState.screen === 'mode-read') {
+    hint.textContent = '模拟离线英文语音识别（严格单字母过滤）：';
+    addSimBtn(box, `模拟读对「${appState.readLetter}」`, 'good', () => {
+      localProgress[appState.readLetter].readOk = true;
+      localProgress[appState.readLetter].weak = false;
+      appState.readStatus = 'hit';
+      appState.readCount = Math.min(26, appState.readCount + 1);
+      appState.readMicLevel = 88;
+      appState.readMsg = `✓ 太棒了！识别到字母 ${appState.readLetter}`;
+      render();
+      setTimeout(nextReadLetter, 900);
+    });
+    addSimBtn(box, '模拟读错「D」', 'bad', () => {
+      appState.readStatus = 'wrong';
+      appState.readMicLevel = 72;
+      appState.readMsg = `听到字母「D」，再大声读一次 ${appState.readLetter} 哦`;
+      render();
+    });
+    addSimBtn(box, '模拟背景杂音 / 长句', 'info', () => {
+      appState.readStatus = 'ignored';
+      appState.readMicLevel = 28;
+      appState.readMsg = '已忽略非字母语音（仅接收单个英文字母）';
+      render();
+    });
+  } else if (appState.screen === 'mode-write') {
+    hint.textContent = '可直接用鼠标/触控在手机的四线三格上书写，或点击下方按钮模拟 ML Kit 离线手写识别结果：';
+    addSimBtn(box, `模拟写对「${appState.writeCase === 'lower' ? appState.writeLetter.toLowerCase() : appState.writeLetter}」`, 'good', () => {
+      localProgress[appState.writeLetter].writeOk = true;
+      localProgress[appState.writeLetter].weak = false;
+      appState.writeResult = 'ok';
+      appState.writeResultText = `✓ 写对了！识别结果：${appState.writeCase === 'lower' ? appState.writeLetter.toLowerCase() : appState.writeLetter}`;
+      render();
+    });
+    addSimBtn(box, '模拟写错（识别为 C）', 'bad', () => {
+      appState.writeResult = 'bad';
+      appState.writeResultText = '识别为「C」，再听一次发音重写吧';
+      render();
+    });
+    addSimBtn(box, '模拟首次下载 EN 手写模型', 'info', () => {
+      appState.writeResult = 'idle';
+      appState.writeResultText = '正在准备英文手写模型 (EN_US)…';
+      render();
+    });
+  } else if (appState.screen === 'game-lobby') {
+    hint.textContent = '可切换离线英文语音包状态（免 Google 服务，首次按需下载）：';
+    addSimBtn(box, '模型已就绪', 'good', () => { appState.gameModel = 'ready'; render(); });
+    addSimBtn(box, '模型下载中', 'info', () => { appState.gameModel = 'downloading'; render(); });
+    addSimBtn(box, '未下载提示', 'bad', () => { appState.gameModel = 'need'; render(); });
+  } else if (appState.screen === 'game-play') {
+    hint.textContent = '点击按钮模拟语音输入，观察底部炮台锁定并发射像素导弹击落目标！';
+    addSimBtn(box, '🎯 模拟读对当前字母（发射导弹！）', 'good', () => fireMissileAtCurrent());
+    addSimBtn(box, '模拟读错字母', 'bad', () => {
+      if (!gameObj) return;
+      gameObj.wobble = 0.32;
+      appState.gameFeedback = `听到字母「X」不对哦，再试一次`;
+      const fb = document.getElementById('gameFeedback');
+      if (fb) fb.textContent = appState.gameFeedback;
+    });
+    addSimBtn(box, '模拟背景杂音/中文', 'info', () => {
+      appState.gameFeedback = '已过滤非字母语音（仅识别 A-Z 字母）';
+      const fb = document.getElementById('gameFeedback');
+      if (fb) fb.textContent = appState.gameFeedback;
+    });
+  } else if (appState.screen === 'game-result') {
+    hint.textContent = '闯关结束后漏掉的字母自动保存到本地待巩固列表，无需任何后端接口。';
+  }
+}
+
+function addSimBtn(parent, label, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'sim-btn ' + cls;
+  b.textContent = label;
+  b.onclick = fn;
+  parent.appendChild(b);
+}
+
+render();
+</script>
+</body>
+</html>

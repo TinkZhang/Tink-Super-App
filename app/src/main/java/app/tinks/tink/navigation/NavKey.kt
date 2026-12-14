@@ -79,6 +79,26 @@ data object ScreenZiGame : MyNavKey {
     override val icon = Icons.Filled.Translate
 }
 
+data object ScreenEnglishLetters : MyNavKey {
+    override val label = "英语字母 A-Z"
+    override val icon = Icons.Filled.Translate
+}
+
+data object ScreenEnglishRead : MyNavKey {
+    override val label = "读字母"
+    override val icon = Icons.Filled.Translate
+}
+
+data object ScreenEnglishWrite : MyNavKey {
+    override val label = "写字母"
+    override val icon = Icons.Filled.Edit
+}
+
+data object ScreenEnglishGame : MyNavKey {
+    override val label = "字母导弹游戏"
+    override val icon = Icons.Filled.Translate
+}
+
 data object ScreenMerriam: MyNavKey {
     override val label = "M-W Builder"
     override val icon = Icons.Filled.Bookmark

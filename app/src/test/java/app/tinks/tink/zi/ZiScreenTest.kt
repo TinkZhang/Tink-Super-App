@@ -37,6 +37,7 @@ class ZiScreenTest {
                     onWrittenList = { actions += "written list" },
                     onAddWritten = { actions += "add written" },
                     onOpenTestGame = { actions += "open test game" },
+                    onOpenEnglishLetters = { actions += "open english letters" },
                 )
             }
         }
@@ -45,7 +46,11 @@ class ZiScreenTest {
         compose.onNodeWithTag("zi_written_card").performClick()
         compose.onNodeWithTag("zi_add_written").performClick()
         compose.onNodeWithTag("zi_test_game_button").performClick()
-        assertEquals(listOf("read list", "add read", "written list", "add written", "open test game"), actions)
+        compose.onNodeWithTag("zi_english_letters_button").performClick()
+        assertEquals(
+            listOf("read list", "add read", "written list", "add written", "open test game", "open english letters"),
+            actions,
+        )
     }
 
     @Test
@@ -68,6 +73,7 @@ class ZiScreenTest {
         val read = compose.onNodeWithTag("zi_read_card").getUnclippedBoundsInRoot()
         val written = compose.onNodeWithTag("zi_written_card").getUnclippedBoundsInRoot()
         val testButton = compose.onNodeWithTag("zi_test_game_button").getUnclippedBoundsInRoot()
+        val englishButton = compose.onNodeWithTag("zi_english_letters_button").getUnclippedBoundsInRoot()
         val review = compose.onNodeWithTag("zi_review_card").getUnclippedBoundsInRoot()
         val stories = compose.onNodeWithTag("zi_story_actions").getUnclippedBoundsInRoot()
 
@@ -75,8 +81,9 @@ class ZiScreenTest {
         assertEquals(16f, (page.right - read.right).value, 1f)
         assertEquals(16f, (written.top - read.bottom).value, 1f)
         assertEquals(16f, (testButton.top - written.bottom).value, 1f)
+        assertEquals(16f, (englishButton.top - testButton.bottom).value, 1f)
         assertEquals(32f, (page.bottom - stories.bottom).value, 1f)
-        assertEquals((review.top - testButton.bottom).value, (stories.top - review.bottom).value, 1f)
+        assertEquals((review.top - englishButton.bottom).value, (stories.top - review.bottom).value, 1f)
     }
 
     @Test fun candidateResultsDoNotMoveTheSelectedCharactersHeading() {

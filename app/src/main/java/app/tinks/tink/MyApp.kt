@@ -102,6 +102,10 @@ import app.tinks.tink.navigation.ScreenWrittenZi
 import app.tinks.tink.navigation.ScreenZi
 import app.tinks.tink.navigation.ScreenZiGame
 import app.tinks.tink.navigation.ScreenZiHandwriting
+import app.tinks.tink.navigation.ScreenEnglishLetters
+import app.tinks.tink.navigation.ScreenEnglishRead
+import app.tinks.tink.navigation.ScreenEnglishWrite
+import app.tinks.tink.navigation.ScreenEnglishGame
 import app.tinks.tink.navigation.ScreenYt
 import app.tinks.tink.yt.YtScreen
 import app.tinks.tink.navigation.allTopDestinations
@@ -124,6 +128,11 @@ import app.tinks.tink.weight.WeightScreen
 import app.tinks.tink.zi.ZiHandwritingRoute
 import app.tinks.tink.zi.ZiScreen
 import app.tinks.tink.zi.ZiViewModel
+import app.tinks.tink.zi.english.EnglishLettersHubRoute
+import app.tinks.tink.zi.english.EnglishLettersHubViewModel
+import app.tinks.tink.zi.english.EnglishMissileGameRoute
+import app.tinks.tink.zi.english.EnglishReadRoute
+import app.tinks.tink.zi.english.EnglishWriteRoute
 import app.tinks.tink.zi.game.ZiGameRoute
 import app.tinks.tink.zi.zilist.LearntZiListScreen
 import app.tinks.tink.zi.zilist.WrittenZiListScreen
@@ -293,16 +302,16 @@ fun MyApp(
             }
         },
         drawerState = drawerState,
-        gesturesEnabled = currentKey !is ScreenSecureWeb && currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenPlantCamera
+        gesturesEnabled = currentKey !is ScreenSecureWeb && currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera
     ) {
         Scaffold(
             modifier = modifier.fillMaxSize(),
-            contentWindowInsets = if (currentKey == ScreenRandomPlay || currentKey == ScreenRandomWheelEditor || currentKey == ScreenZiGame || currentKey == ScreenPlantCamera) WindowInsets(0, 0, 0, 0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
+            contentWindowInsets = if (currentKey == ScreenRandomPlay || currentKey == ScreenRandomWheelEditor || currentKey == ScreenZiGame || currentKey == ScreenEnglishGame || currentKey == ScreenPlantCamera) WindowInsets(0, 0, 0, 0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
             snackbarHost = {
-                if (currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenPlantCamera) SnackbarHost(hostState = snackbarHostState)
+                if (currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) SnackbarHost(hostState = snackbarHostState)
             },
             topBar = {
-                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenPlantCamera) {
+                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) {
                     TopAppBar(
                     title = {
                         if (currentKey is ScreenLeeter) {
@@ -409,14 +418,21 @@ fun MyApp(
                         is ScreenWeightHistory -> WeightHistoryScreen(hiltViewModel())
                         is ScreenHair -> HaircutScreen(hiltViewModel())
                         is ScreenLeeter -> LeetKeeperScreen(hiltViewModel())
-                        is ScreenZi -> ZiScreen(
-                            hiltViewModel(),
-                            onReadList = { backStack.add(ScreenLearntZi) },
-                            onWrittenList = { backStack.add(ScreenWrittenZi) },
-                            onAddWritten = { backStack.add(ScreenZiHandwriting()) },
-                            onOpenTestGame = { backStack.add(ScreenZiGame) },
-                            onStoryListNavigation = { backStack.add(ScreenStoryList) }
-                        )
+                        is ScreenZi -> {
+                            val englishHubVm = hiltViewModel<EnglishLettersHubViewModel>()
+                            val englishSnap by englishHubVm.snapshot.collectAsStateWithLifecycle()
+                            ZiScreen(
+                                viewModel = hiltViewModel(),
+                                englishReadCount = englishSnap.readMasteredCount,
+                                englishWriteCount = englishSnap.writeMasteredCount,
+                                onReadList = { backStack.add(ScreenLearntZi) },
+                                onWrittenList = { backStack.add(ScreenWrittenZi) },
+                                onAddWritten = { backStack.add(ScreenZiHandwriting()) },
+                                onOpenTestGame = { backStack.add(ScreenZiGame) },
+                                onOpenEnglishLetters = { backStack.add(ScreenEnglishLetters) },
+                                onStoryListNavigation = { backStack.add(ScreenStoryList) }
+                            )
+                        }
                         is ScreenZiGame -> {
                             val ziViewModel = hiltViewModel<ZiViewModel>()
                             ZiGameRoute(
@@ -427,6 +443,24 @@ fun MyApp(
                                 },
                             )
                         }
+                        is ScreenEnglishLetters -> EnglishLettersHubRoute(
+                            viewModel = hiltViewModel(),
+                            onOpenRead = { backStack.add(ScreenEnglishRead) },
+                            onOpenWrite = { backStack.add(ScreenEnglishWrite) },
+                            onOpenGame = { backStack.add(ScreenEnglishGame) },
+                        )
+                        is ScreenEnglishRead -> EnglishReadRoute(
+                            viewModel = hiltViewModel(),
+                        )
+                        is ScreenEnglishWrite -> EnglishWriteRoute(
+                            viewModel = hiltViewModel(),
+                        )
+                        is ScreenEnglishGame -> EnglishMissileGameRoute(
+                            viewModel = hiltViewModel(),
+                            onExit = {
+                                if (backStack.lastOrNull() == ScreenEnglishGame) navigateBack()
+                            },
+                        )
                         is ScreenLearntZi -> LearntZiListScreen(hiltViewModel())
                         ScreenWrittenZi -> WrittenZiListScreen(hiltViewModel())
                         is ScreenZiHandwriting -> ZiHandwritingRoute(
@@ -542,6 +576,10 @@ private fun MyNavKey.drawerTestTag(): String = when (this) {
     ScreenWrittenZi -> "drawer_destination_written_zi"
     is ScreenZiHandwriting -> "drawer_destination_zi_handwriting"
     ScreenZiGame -> "drawer_destination_zi_game"
+    ScreenEnglishLetters -> "drawer_destination_english_letters"
+    ScreenEnglishRead -> "drawer_destination_english_read"
+    ScreenEnglishWrite -> "drawer_destination_english_write"
+    ScreenEnglishGame -> "drawer_destination_english_game"
     ScreenStoryList -> "drawer_destination_story_list"
     is ScreenStoryDetail -> "drawer_destination_story_detail"
     ScreenWeightHistory -> "drawer_destination_weight_history"
