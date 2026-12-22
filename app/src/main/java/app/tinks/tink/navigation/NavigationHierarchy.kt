@@ -17,6 +17,7 @@ fun MyNavKey.topDestination(): MyNavKey = when (this) {
     ScreenPlantDex,
     ScreenPlantCamera,
     is ScreenPlantDetail -> ScreenPlant
+    is ScreenSpeakingScenario -> ScreenSpeaking
     ScreenSettings -> ScreenSettings
     else -> this
 }

@@ -94,6 +94,8 @@ import app.tinks.tink.navigation.ScreenPlantDex
 import app.tinks.tink.navigation.ScreenSalesforce
 import app.tinks.tink.navigation.ScreenSecureWeb
 import app.tinks.tink.navigation.ScreenSettings
+import app.tinks.tink.navigation.ScreenSpeaking
+import app.tinks.tink.navigation.ScreenSpeakingScenario
 import app.tinks.tink.navigation.ScreenStoryDetail
 import app.tinks.tink.navigation.ScreenStoryList
 import app.tinks.tink.navigation.ScreenTime
@@ -118,6 +120,8 @@ import app.tinks.tink.plant.PlantHomeScreen
 import app.tinks.tink.salesforce.SalesforceScreen
 import app.tinks.tink.secureweb.SecureWebScreen
 import app.tinks.tink.settings.SettingsScreen
+import app.tinks.tink.speaking.SpeakingRoute
+import app.tinks.tink.speaking.SpeakingScenarioDetailRoute
 import app.tinks.tink.story.StoryDetailScreen
 import app.tinks.tink.story.StoryListScreen
 import app.tinks.tink.time.TimeEvent
@@ -312,7 +316,7 @@ fun MyApp(
                 if (currentKey != ScreenRandomPlay && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) SnackbarHost(hostState = snackbarHostState)
             },
             topBar = {
-                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenWeight && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) {
+                if (currentKey !is ScreenBooks && currentKey !is ScreenDiaryLoom && currentKey != ScreenConnect && currentKey != ScreenWeight && currentKey != ScreenSpeaking && currentKey !is ScreenSpeakingScenario && currentKey != ScreenRandomPlay && currentKey != ScreenRandomWheelEditor && currentKey != ScreenZiGame && currentKey != ScreenEnglishGame && currentKey != ScreenPlantCamera) {
                     TopAppBar(
                     title = {
                         if (currentKey is ScreenLeeter) {
@@ -487,6 +491,18 @@ fun MyApp(
                             viewModel = hiltViewModel(),
                             onOpenDrawer = { scope.launch { drawerState.open() } },
                         )
+                        ScreenSpeaking -> SpeakingRoute(
+                            viewModel = hiltViewModel(),
+                            onOpenDrawer = { scope.launch { drawerState.open() } },
+                            onOpenScenarioDetail = { packId ->
+                                backStack.add(ScreenSpeakingScenario(packId))
+                            },
+                        )
+                        is ScreenSpeakingScenario -> SpeakingScenarioDetailRoute(
+                            packId = key.packId,
+                            viewModel = hiltViewModel(),
+                            onBack = { navigateBack() },
+                        )
                         is ScreenBooks -> BookScreen(
                             hiltViewModel(),
                             onOpenDrawer = { scope.launch { drawerState.open() } },
@@ -569,6 +585,8 @@ private fun MyNavKey.drawerTestTag(): String = when (this) {
     ScreenBooks -> "drawer_destination_books"
     ScreenDiaryLoom -> "drawer_destination_diaryloom"
     ScreenConnect -> "drawer_destination_connect"
+    ScreenSpeaking -> "drawer_destination_speaking"
+    is ScreenSpeakingScenario -> "drawer_destination_speaking_scenario"
     ScreenLottery -> "drawer_destination_lottery"
     ScreenSalesforce -> "drawer_destination_salesforce"
     ScreenLotteryHistoryStats -> "drawer_destination_lottery_history_stats"

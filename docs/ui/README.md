@@ -171,4 +171,13 @@ Use this source index and the native release gallery to understand the implement
 | 植物探险 · CameraX 拍照识别 | [PlantCameraScreen.kt](../../app/src/main/java/app/tinks/tink/plant/PlantCameraScreen.kt) |
 | 植物档案 · 科普与实拍相册 | [PlantScreen.kt](../../app/src/main/java/app/tinks/tink/plant/PlantScreen.kt) |
 
-See [PlantDex](plant-dex.md) and [Weight](weight.md) for feature notes and Compose screenshot links.
+### 口语跟读 (Speaking)
+
+| Screen | Compose source |
+| --- | --- |
+| 口语跟读 · 跟读训练主页 | [SpeakingScreen.kt](../../app/src/main/java/app/tinks/tink/speaking/SpeakingScreen.kt) |
+| 口语跟读 · 20 大场景语料库与搜索 | [SpeakingScreen.kt](../../app/src/main/java/app/tinks/tink/speaking/SpeakingScreen.kt) |
+| 口语跟读 · 场景 50 句详情页 | [SpeakingScreen.kt](../../app/src/main/java/app/tinks/tink/speaking/SpeakingScreen.kt) |
+| 口语跟读 · 待复习本 | [SpeakingScreen.kt](../../app/src/main/java/app/tinks/tink/speaking/SpeakingScreen.kt) |
+
+See [Speaking](speaking.md), [PlantDex](plant-dex.md), and [Weight](weight.md) for feature notes and Compose screenshot links.

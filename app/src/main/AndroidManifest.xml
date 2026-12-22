@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
@@ -38,6 +39,10 @@
         <service android:name=".yt.YtPlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback">
             <intent-filter><action android:name="androidx.media3.session.MediaSessionService" /></intent-filter>
         </service>
+        <service
+            android:name=".speaking.SpeakingHandsFreeService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|microphone" />
         <service
             android:name=".yt.YtDownloadJobService"
             android:permission="android.permission.BIND_JOB_SERVICE"

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import java.util.UUID
@@ -178,12 +179,23 @@ val allTopDestinations = listOf(
     // Remaining modules are ordered by name, using pinyin for Chinese names.
     ScreenSecureWeb,
     ScreenConnect,
+    ScreenSpeaking,
     ScreenLeeter,
     ScreenHair,
     ScreenSalesforce,
     ScreenRandom,
     ScreenPlant,
 )
+
+data object ScreenSpeaking : MyNavKey {
+    override val label = "口语跟读"
+    override val icon = Icons.Filled.RecordVoiceOver
+}
+
+data class ScreenSpeakingScenario(val packId: String) : MyNavKey {
+    override val label = "场景详情"
+    override val icon = Icons.Filled.RecordVoiceOver
+}
 
 data object ScreenPlant : MyNavKey {
     override val label = "植物探险"

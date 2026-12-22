@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>口语跟读 (Speaking) · Tink-Super-App Material 3 Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    color: var(--foreground, #171d1b);
+    font-family: var(--font-sans, "Roboto", -apple-system, BlinkMacSystemFont, "Noto Sans SC", sans-serif);
+    line-height: 1.45;
+  }
+  .studio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .phone-wrap {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .inspector {
+    flex: 1;
+    min-width: 265px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel {
+    background: var(--card, #ffffff);
+    color: var(--card-foreground, #171d1b);
+    border: 1px solid var(--border, #dce4e1);
+    border-radius: var(--radius, 12px);
+    padding: 16px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  .group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted-foreground, #5f6e69);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 8px 0 5px;
+  }
+  .group-label:first-of-type { margin-top: 0; }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ctrl-btn {
+    appearance: none;
+    border: 1px solid var(--border, #cbd5d2);
+    background: var(--secondary, #eef3f1);
+    color: var(--secondary-foreground, #171d1b);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ctrl-btn:hover {
+    background: var(--accent, #dbe9e5);
+    color: var(--accent-foreground, #003731);
+  }
+  .ctrl-btn.active {
+    background: #008777;
+    border-color: #008777;
+    color: #ffffff;
+  }
+  .spec-list {
+    padding-left: 16px;
+    font-size: 12.5px;
+    color: var(--muted-foreground, #4a5753);
+    display: grid;
+    gap: 6px;
+  }
+  .spec-list b { color: var(--foreground, #171d1b); }
+
+  /* Android Bezel & Material You Scoped Tokens */
+  .bezel {
+    background: #141817;
+    border-radius: 36px;
+    padding: 16px;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.22);
+  }
+  .m3-phone {
+    --m3-bg: #f4fbf8;
+    --m3-surface: #ffffff;
+    --m3-surface-tonal: #eaf3f0;
+    --m3-on-surface: #161d1b;
+    --m3-on-surface-var: #3f4946;
+    --m3-outline: #bec9c5;
+    --m3-primary: #008777;
+    --m3-on-primary: #ffffff;
+    --m3-primary-cont: #b6f0e5;
+    --m3-on-primary-cont: #00201b;
+    --m3-amber: #d97706;
+    --m3-amber-cont: #fef3c7;
+    --m3-green: #059669;
+    --m3-green-cont: #d1fae5;
+    --m3-err: #ba1a1a;
+    --m3-err-cont: #ffdad6;
+
+    width: 360px;
+    height: 720px;
+    background: var(--m3-bg);
+    color: var(--m3-on-surface);
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  .m3-phone.dark {
+    --m3-bg: #0e1513;
+    --m3-surface: #17201e;
+    --m3-surface-tonal: #1f2b28;
+    --m3-on-surface: #dee4e1;
+    --m3-on-surface-var: #bec9c5;
+    --m3-outline: #3f4946;
+    --m3-primary: #4cdad0;
+    --m3-on-primary: #003730;
+    --m3-primary-cont: #005046;
+    --m3-on-primary-cont: #a6f2e5;
+    --m3-amber: #fbbf24;
+    --m3-amber-cont: rgba(251, 191, 36, 0.18);
+    --m3-green: #34d399;
+    --m3-green-cont: rgba(52, 211, 153, 0.18);
+    --m3-err: #ffb4ab;
+    --m3-err-cont: #93000a;
+  }
+  .m3-phone.compact {
+    width: 320px;
+    height: 640px;
+  }
+
+  /* Android Status Bar & TopAppBar */
+  .sys-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 16px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--m3-on-surface-var);
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px 8px;
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--m3-on-surface);
+    font-size: 17px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:hover { background: var(--m3-surface-tonal); }
+  .top-title { font-size: 18px; font-weight: 700; }
+  .thresh-chip {
+    border: 1px solid var(--m3-outline);
+    background: var(--m3-surface-tonal);
+    color: var(--m3-on-surface);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Content Scroll */
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .m3-card {
+    background: var(--m3-surface);
+    border: 1px solid var(--m3-outline);
+    border-radius: 16px;
+    padding: 13px;
+  }
+  .m3-tonal-card {
+    background: var(--m3-surface-tonal);
+    border-radius: 16px;
+    padding: 13px;
+  }
+  .pack-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .pack-pill {
+    background: var(--m3-primary-cont);
+    color: var(--m3-on-primary-cont);
+    border: none;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .count-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--m3-primary);
+  }
+  .voice-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--m3-surface-tonal);
+    color: var(--m3-on-surface-var);
+  }
+  .en-line {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 8px 0 6px;
+  }
+  .w-tok {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 6px;
+    margin: 1px 0;
+  }
+  .w-tok.ok { background: var(--m3-green-cont); color: var(--m3-green); }
+  .w-tok.bad { background: var(--m3-amber-cont); color: var(--m3-amber); text-decoration: underline; }
+  .zh-line { font-size: 13px; color: var(--m3-on-surface-var); margin-bottom: 8px; }
+  .focus-line {
+    font-size: 11.5px;
+    color: var(--m3-primary);
+    border-top: 1px solid var(--m3-outline);
+    padding-top: 7px;
+  }
+
+  /* Score Ring & Bars */
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ring {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 21px;
+    flex-shrink: 0;
+  }
+  .ring.pass { background: var(--m3-green-cont); color: var(--m3-green); border: 2.5px solid var(--m3-green); }
+  .ring.retry { background: var(--m3-amber-cont); color: var(--m3-amber); border: 2.5px solid var(--m3-amber); }
+  .ring small { font-size: 9px; font-weight: 700; }
+  .dim-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+  }
+  .dim-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .dim-track { height: 5px; background: var(--m3-outline); border-radius: 99px; overflow: hidden; }
+  .dim-fill { height: 100%; border-radius: 99px; background: var(--m3-primary); }
+
+  /* Action Buttons */
+  .m3-primary-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--m3-primary);
+    color: var(--m3-on-primary);
+    cursor: pointer;
+  }
+  .m3-primary-btn.running {
+    background: var(--m3-err);
+    color: #ffffff;
+  }
+  .sub-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .m3-tonal-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--m3-primary-cont);
+    color: var(--m3-on-primary-cont);
+    cursor: pointer;
+  }
+
+  /* Material 3 Bottom NavigationBar */
+  .m3-navbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--m3-surface-tonal);
+    padding: 7px 8px 10px;
+    border-top: 1px solid var(--m3-outline);
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--m3-on-surface-var);
+    cursor: pointer;
+  }
+  .nav-pill {
+    padding: 3px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    position: relative;
+  }
+  .nav-item.active { color: var(--m3-on-surface); font-weight: 700; }
+  .nav-item.active .nav-pill {
+    background: var(--m3-primary-cont);
+    color: var(--m3-on-primary-cont);
+  }
+  .badge-dot {
+    position: absolute;
+    top: -2px;
+    right: 4px;
+    background: #ba1a1a;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 99px;
+  }
+
+  /* Scenario List & Drawer Overlay */
+  .search-box {
+    width: 100%;
+    padding: 9px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--m3-outline);
+    background: var(--m3-surface);
+    color: var(--m3-on-surface);
+    font-size: 12.5px;
+  }
+  .scen-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    background: var(--m3-surface);
+    border: 1px solid var(--m3-outline);
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .scen-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--m3-primary-cont);
+    color: var(--m3-on-primary-cont);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .drawer-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    z-index: 20;
+  }
+  .drawer-overlay.open { display: flex; }
+  .drawer-sheet {
+    width: 76%;
+    height: 100%;
+    background: var(--m3-surface);
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .drawer-row {
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .drawer-row.selected {
+    background: var(--m3-primary-cont);
+    color: var(--m3-on-primary-cont);
+    font-weight: 700;
+  }
+  .sheet-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: flex-end;
+    z-index: 25;
+  }
+  .sheet-modal.open { display: flex; }
+  .bottom-sheet {
+    width: 100%;
+    background: var(--m3-surface);
+    border-radius: 22px 22px 0 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="studio">
+  <!-- Android Phone Frame -->
+  <div class="phone-wrap">
+    <div class="bezel">
+      <div class="m3-phone" id="phone">
+        <div class="sys-bar">
+          <span>17:18</span>
+          <span>5G · 94%</span>
+        </div>
+
+        <!-- TopAppBar -->
+        <div class="top-bar" id="top-bar">
+          <div class="top-left">
+            <button class="icon-btn" id="nav-icon-btn" onclick="onTopNavTap()" title="Drawer / Back">☰</button>
+            <span class="top-title" id="top-title">口语跟读</span>
+          </div>
+          <button class="icon-btn" onclick="toggleSheet(true)" id="thresh-pill" title="跟读过关设置" aria-label="跟读过关设置">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+          </button>
+        </div>
+
+        <!-- Dynamic Screen Body -->
+        <div class="screen-body" id="screen-body"></div>
+
+        <!-- Material 3 NavigationBar -->
+        <div class="m3-navbar" id="bottom-nav">
+          <div class="nav-item active" id="nav-0" onclick="switchTab('practice')">
+            <div class="nav-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg></div>
+            <span>跟读训练</span>
+          </div>
+          <div class="nav-item" id="nav-1" onclick="switchTab('scenarios')">
+            <div class="nav-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>
+            <span>场景语料</span>
+          </div>
+          <div class="nav-item" id="nav-2" onclick="switchTab('review')">
+            <div class="nav-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg><span class="badge-dot" id="rev-badge">2</span></div>
+            <span>待复习本</span>
+          </div>
+        </div>
+
+        <!-- ModalNavigationDrawer Preview -->
+        <div class="drawer-overlay" id="drawer" onclick="toggleDrawer(false)">
+          <div class="drawer-sheet" onclick="event.stopPropagation()">
+            <div style="font-size:15px; font-weight:800; padding:6px 14px 10px; color:var(--m3-primary);">Tink Super App</div>
+            <div class="drawer-row">🏠 Home</div>
+            <div class="drawer-row">💚 健康</div>
+            <div class="drawer-row">📖 ReadKeeper</div>
+            <div class="drawer-row">📔 DiaryLoom</div>
+            <div class="drawer-row">⏱ Time</div>
+            <div class="drawer-row selected" onclick="toggleDrawer(false)">🎙 口语跟读 (Speaking)</div>
+            <div class="drawer-row">🌿 植物探险</div>
+            <div class="drawer-row">🎲 随机</div>
+          </div>
+        </div>
+
+        <!-- Pass Threshold Settings Bottom Sheet -->
+        <div class="sheet-modal" id="sheet" onclick="toggleSheet(false)">
+          <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div style="font-size:15px; font-weight:700;">跟读过关设置</div>
+            <div style="font-size:12px; color:var(--m3-on-surface-var);">过关分数线（达标自动朗读下一句）</div>
+            <div class="btn-row">
+              <button class="ctrl-btn" onclick="setThreshold(75)">75 分</button>
+              <button class="ctrl-btn active" onclick="setThreshold(80)">80 分 (推荐)</button>
+              <button class="ctrl-btn" onclick="setThreshold(85)">85 分</button>
+              <button class="ctrl-btn" onclick="setThreshold(90)">90 分</button>
+            </div>
+            <label style="display:flex; justify-content:space-between; align-items:center; font-size:13px; padding-top:4px;">
+              <span>未达标播放短促纠音提示 (如 "More word stress")</span>
+              <input type="checkbox" checked />
+            </label>
+            <button class="m3-primary-btn" onclick="toggleSheet(false)">完成</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive State Inspector -->
+  <div class="inspector">
+    <div class="panel">
+      <div class="panel-head">
+        <span>Tink-Super-App · 口语跟读 Material 3 原型</span>
+        <span class="status-pill" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">approved</span>
+      </div>
+
+      <div class="group-label">1. 核心页面与评分状态切换</div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="st-idle" onclick="setPracticeState('idle')">训练页 · 待开始</button>
+        <button class="ctrl-btn" id="st-pass" onclick="setPracticeState('pass')">训练页 · ≥80 通关</button>
+        <button class="ctrl-btn" id="st-retry" onclick="setPracticeState('retry')">训练页 · &lt;80 重练</button>
+        <button class="ctrl-btn" id="st-scen" onclick="switchTab('scenarios')">20大场景库 (1,000句)</button>
+        <button class="ctrl-btn" id="st-detail" onclick="openScenarioDetail()">二级页 · 场景详情 (←)</button>
+        <button class="ctrl-btn" id="st-rev" onclick="switchTab('review')">待复习本</button>
+        <button class="ctrl-btn" id="st-rev-empty" onclick="openEmptyReview()">待复习本 (空)</button>
+        <button class="ctrl-btn" id="st-lock" onclick="setPracticeState('lock')">熄屏通知栏 MediaSession</button>
+      </div>
+
+      <div class="group-label">2. 主题与尺寸规范验证 (含 Appium 320×640)</div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="th-light" onclick="setDark(false)">Light (#008777)</button>
+        <button class="ctrl-btn" id="th-dark" onclick="setDark(true)">Dark (#4CDAD0)</button>
+        <button class="ctrl-btn active" id="vp-std" onclick="setCompact(false)">标准 360×720</button>
+        <button class="ctrl-btn" id="vp-cmp" onclick="setCompact(true)">紧凑 320×640 (CI)</button>
+        <button class="ctrl-btn" onclick="toggleDrawer(true)">打开抽屉导航 ☰</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span>Android 端架构落地要点 (Option A 全内置)</span></div>
+      <ul class="spec-list">
+        <li><b>全量离线内置 (Option A)</b>：直接复用 iOS 已烘焙好的 <code style="font-size:11.5px;">bundled_corpus.json</code> + 1,000 条 <code style="font-size:11.5px;">.m4a</code> 示范音 + 9 条短促纠音提示，打包进 <code style="font-size:11.5px;">app/src/main/assets/speaking/</code>（零网络依赖）。</li>
+        <li><b>导航规范对齐</b>：顶层页面保留抽屉菜单按钮 <code style="font-size:11.5px;">☰</code> + 底部 Material 3 <code style="font-size:11.5px;">NavigationBar</code>；点击某个场景进入 50 句列表二级页时，顶部切换为返回箭头 <code style="font-size:11.5px;">←</code>。</li>
+        <li><b>熄屏后台循环服务</b>：<code style="font-size:11.5px;">SpeakingHandsFreeService</code> (<code style="font-size:11.5px;">mediaPlayback|microphone</code>) + <code style="font-size:11.5px;">MediaSession</code>，采集端优先请求 <code style="font-size:11.5px;">UNPROCESSED</code> / <code style="font-size:11.5px;">VOICE_RECOGNITION</code> 关闭厂商 AGC，纯 Kotlin 端侧 DTW 算分。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  var state = {
+    tab: 'practice',
+    mode: 'idle',
+    threshold: 80,
+    reviewEmpty: false
+  };
+
+  function clearActive(ids) {
+    ids.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+  }
+
+  function highlightInspector(btnId) {
+    clearActive(['st-idle','st-pass','st-retry','st-scen','st-detail','st-rev','st-rev-empty','st-lock']);
+    var el = document.getElementById(btnId);
+    if (el) el.classList.add('active');
+  }
+
+  function updateBottomNav(activeIdx) {
+    var nav = document.getElementById('bottom-nav');
+    nav.style.display = (state.tab === 'detail' || state.mode === 'lock') ? 'none' : 'grid';
+    [0, 1, 2].forEach(function(i) {
+      document.getElementById('nav-' + i).classList.toggle('active', i === activeIdx);
+    });
+  }
+
+  function setTopBar(isSubpage, title) {
+    document.getElementById('nav-icon-btn').textContent = isSubpage ? '←' : '☰';
+    document.getElementById('top-title').textContent = title;
+    document.getElementById('top-bar').style.display = (state.mode === 'lock') ? 'none' : 'flex';
+  }
+
+  function onTopNavTap() {
+    if (state.tab === 'detail') {
+      switchTab('scenarios');
+    } else {
+      toggleDrawer(true);
+    }
+  }
+
+  function toggleDrawer(open) {
+    document.getElementById('drawer').classList.toggle('open', open);
+  }
+
+  function toggleSheet(open) {
+    document.getElementById('sheet').classList.toggle('open', open);
+  }
+
+  function setThreshold(val) {
+    state.threshold = val;
+    toggleSheet(false);
+    render();
+  }
+
+  function setDark(isDark) {
+    document.getElementById('phone').classList.toggle('dark', isDark);
+    document.getElementById('th-light').classList.toggle('active', !isDark);
+    document.getElementById('th-dark').classList.toggle('active', isDark);
+  }
+
+  function setCompact(isCompact) {
+    document.getElementById('phone').classList.toggle('compact', isCompact);
+    document.getElementById('vp-std').classList.toggle('active', !isCompact);
+    document.getElementById('vp-cmp').classList.toggle('active', isCompact);
+  }
+
+  function setPracticeState(m) {
+    state.tab = 'practice';
+    state.mode = m;
+    highlightInspector(m === 'idle' ? 'st-idle' : (m === 'pass' ? 'st-pass' : (m === 'retry' ? 'st-retry' : 'st-lock')));
+    render();
+  }
+
+  function switchTab(t) {
+    state.tab = t;
+    if (t === 'practice' && state.mode === 'lock') state.mode = 'idle';
+    if (t === 'review') state.reviewEmpty = false;
+    highlightInspector(t === 'practice' ? 'st-idle' : (t === 'scenarios' ? 'st-scen' : 'st-rev'));
+    render();
+  }
+
+  function openScenarioDetail() {
+    state.tab = 'detail';
+    state.mode = 'idle';
+    highlightInspector('st-detail');
+    render();
+  }
+
+  function openEmptyReview() {
+    state.tab = 'review';
+    state.reviewEmpty = true;
+    state.mode = 'idle';
+    highlightInspector('st-rev-empty');
+    render();
+  }
+
+  function render() {
+    var body = document.getElementById('screen-body');
+    document.getElementById('rev-badge').style.display = state.reviewEmpty ? 'none' : 'inline-block';
+
+    if (state.mode === 'lock') {
+      setTopBar(false, '');
+      updateBottomNav(-1);
+      body.innerHTML =
+        '<div style="background:linear-gradient(165deg,#0d1f1c,#111827); color:#f8fafc; border-radius:20px; padding:24px 14px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">' +
+          '<div style="text-align:center; padding-top:16px;">' +
+            '<div style="font-size:12px; color:#99f6e4;">12月22日 星期二</div>' +
+            '<div style="font-size:48px; font-weight:700; line-height:1.05;">17:18</div>' +
+          '</div>' +
+          '<div style="background:rgba(20,38,35,0.92); border:1px solid rgba(76,218,208,0.3); border-radius:18px; padding:14px;">' +
+            '<div style="display:flex; justify-content:space-between; font-size:10.5px; color:#5eead4; font-weight:700; margin-bottom:4px;">' +
+              '<span>TINK · 口语熄屏前台服务</span><span>Shopping · 12/50</span>' +
+            '</div>' +
+            '<div style="font-size:15px; font-weight:700; margin-bottom:4px;">Do you happen to have this jacket in a medium?</div>' +
+            '<div style="font-size:11.5px; color:#cbd5e1; margin-bottom:12px;">上句 87 分通过 (“Nice!”) · 提示音后请直接跟读</div>' +
+            '<div style="display:flex; justify-content:space-around; font-size:18px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);">' +
+              '<span style="cursor:pointer" onclick="setPracticeState(\'idle\')">⏮</span>' +
+              '<span style="cursor:pointer" onclick="setPracticeState(\'idle\')">⏸</span>' +
+              '<span style="cursor:pointer" onclick="setPracticeState(\'pass\')">⏭</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    if (state.tab === 'practice') {
+      setTopBar(false, '口语跟读');
+      updateBottomNav(0);
+      var isPass = state.mode === 'pass';
+      var isRetry = state.mode === 'retry';
+
+      var lineHtml = (isPass || isRetry)
+        ? '<div class="en-line">' +
+            '<span class="w-tok ok">Do</span> <span class="w-tok ok">you</span> ' +
+            '<span class="w-tok ' + (isRetry ? 'bad' : 'ok') + '">happen</span> <span class="w-tok">to</span> ' +
+            '<span class="w-tok ok">have</span> <span class="w-tok">this</span> ' +
+            '<span class="w-tok ' + (isRetry ? 'bad' : 'ok') + '">jacket</span> <span class="w-tok">in</span> <span class="w-tok">a</span> ' +
+            '<span class="w-tok ok">medium?</span>' +
+          '</div>'
+        : '<div class="en-line">Do you happen to have this jacket in a medium?</div>';
+
+      var userCurve = isPass
+        ? '<path d="M 6 52 C 36 48, 66 31, 98 35 C 135 42, 175 56, 212 52 C 248 44, 276 28, 304 19" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="5,4" stroke-linecap="round"/>'
+        : (isRetry
+            ? '<path d="M 6 48 C 46 47, 88 46, 130 47 C 175 49, 220 50, 260 49 C 282 49, 295 50, 304 51" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="5,4" stroke-linecap="round"/>'
+            : '');
+
+      var midCard = (isPass || isRetry)
+        ? '<div class="m3-card">' +
+            '<div class="score-row">' +
+              '<div class="ring ' + (isPass ? 'pass' : 'retry') + '">' +
+                (isPass ? '87' : '68') + '<small>' + (isPass ? 'PASS' : 'RETRY 1/3') + '</small>' +
+              '</div>' +
+              '<div class="dim-grid">' +
+                '<div><div class="dim-head"><span>Intonation</span><span>' + (isPass ? 91 : 62) + '</span></div><div class="dim-track"><div class="dim-fill" style="width:' + (isPass ? 91 : 62) + '%"></div></div></div>' +
+                '<div><div class="dim-head"><span>Stress</span><span>' + (isPass ? 85 : 64) + '</span></div><div class="dim-track"><div class="dim-fill" style="width:' + (isPass ? 85 : 64) + '%"></div></div></div>' +
+                '<div><div class="dim-head"><span>Rhythm</span><span>' + (isPass ? 86 : 74) + '</span></div><div class="dim-track"><div class="dim-fill" style="width:' + (isPass ? 86 : 74) + '%"></div></div></div>' +
+                '<div><div class="dim-head"><span>Timing</span><span>' + (isPass ? 84 : 73) + '</span></div><div class="dim-track"><div class="dim-fill" style="width:' + (isPass ? 84 : 73) + '%"></div></div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="font-size:11.5px; color:var(--m3-on-surface-var); margin-top:9px; padding-top:7px; border-top:1px solid var(--m3-outline);">' +
+              (isPass
+                ? '✅ 播放短音效 <b>"Nice!"</b> · 已满 ' + state.threshold + ' 分，自动朗读下一句'
+                : '🔄 播放短提示 <b>"Watch the melody."</b> · 句尾一般疑问需明显升调，正在重播本句…') +
+            '</div>' +
+          '</div>'
+        : '<div class="m3-tonal-card" style="display:flex; gap:10px; align-items:center;">' +
+            '<span style="font-size:22px;">🎧</span>' +
+            '<div style="font-size:11.5px; color:var(--m3-on-surface-var);">' +
+              '<b style="color:var(--m3-on-surface); display:block; margin-bottom:2px;">支持熄屏锁屏连续跟读</b>' +
+              '开启后启动前台音频服务：播示范句 → 提示音后跟读 → 满 ' + state.threshold + ' 分自动下一句（支持耳机按键跳句）。' +
+            '</div>' +
+          '</div>';
+
+      body.innerHTML =
+        '<div class="pack-bar">' +
+          '<button class="pack-pill" onclick="switchTab(\'scenarios\')">🛍 Shopping &amp; Returns ▾</button>' +
+          '<span class="count-pill">12 / 50</span>' +
+        '</div>' +
+        '<div class="m3-card">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<span class="voice-tag">Andrew (US Male)</span>' +
+            (isPass ? '<span style="font-size:11.5px; font-weight:700; color:var(--m3-green);">✓ 最佳 87</span>' : '') +
+          '</div>' +
+          lineHtml +
+          '<div class="zh-line">请问这件夹克有中号吗？</div>' +
+          '<div class="focus-line">✨ happen_to 与 in_a 连读 · 重读 jacket, medium · 句尾升调</div>' +
+        '</div>' +
+        '<div class="m3-card">' +
+          '<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--m3-on-surface-var); margin-bottom:4px;">' +
+            '<span>Semitone 相对音高曲线</span>' +
+            '<span><b style="color:var(--m3-primary)">━ 示范</b>' + ((isPass || isRetry) ? ' · <b style="color:var(--m3-amber)">┅ 跟读</b>' : '') + '</span>' +
+          '</div>' +
+          '<svg viewBox="0 0 310 74" style="width:100%; height:auto; display:block;">' +
+            '<line x1="0" y1="40" x2="310" y2="40" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="3,3"/>' +
+            '<path d="M 6 50 C 36 46, 66 28, 98 32 C 135 40, 175 55, 212 50 C 248 42, 276 25, 304 16" fill="none" stroke="var(--m3-primary)" stroke-width="2.6" stroke-linecap="round"/>' +
+            userCurve +
+          '</svg>' +
+        '</div>' +
+        midCard +
+        '<button class="m3-primary-btn ' + ((isPass || isRetry) ? 'running' : '') + '" onclick="setPracticeState(state.mode===\'idle\'?\'pass\':\'idle\')">' +
+          ((isPass || isRetry) ? '⏸ 正在后台跟读循环（可按电源键熄屏）' : '🎧 开始熄屏自动跟读') +
+        '</button>' +
+        '<div class="sub-actions">' +
+          '<button class="m3-tonal-btn" onclick="setPracticeState(\'retry\')">🔊 试听本句</button>' +
+          '<button class="m3-tonal-btn" onclick="setPracticeState(\'pass\')">⏭ 下一句</button>' +
+        '</div>';
+      return;
+    }
+
+    if (state.tab === 'scenarios') {
+      setTopBar(false, '场景语料库');
+      updateBottomNav(1);
+      var packs = [
+        ['🛍', 'Shopping & Returns', '逛街购物', '12/50 通关 · 上次 #13', 24],
+        ['🛒', 'Grocery & Supermarket', '超市采购', '5/50 通关 · 上次 #6', 10],
+        ['☕', 'Coffee & Quick Bites', '咖啡点单', '50/50 已通关', 100],
+        ['👥', 'Work & Team Meetings', '职场会议', '8/50 通关 · 上次 #9', 16],
+        ['🏃', 'Sports, Gym & Workouts', '运动健身', '0/50 通关', 0],
+        ['✈️', 'Airport & Flights', '机场出行', '0/50 通关', 0]
+      ];
+      var rows = packs.map(function(p) {
+        return '<div class="scen-item" onclick="openScenarioDetail()">' +
+          '<div class="scen-icon">' + p[0] + '</div>' +
+          '<div style="flex:1; min-width:0;">' +
+            '<div style="display:flex; align-items:center; gap:6px;">' +
+              '<b style="font-size:13.5px;">' + p[1] + '</b>' +
+              '<span style="font-size:10px; padding:1px 6px; border-radius:99px; background:var(--m3-surface-tonal);">' + p[2] + '</span>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; gap:8px; margin-top:5px;">' +
+              '<div class="dim-track" style="width:90px;"><div class="dim-fill" style="width:' + p[4] + '%"></div></div>' +
+              '<span style="font-size:11px; color:var(--m3-on-surface-var);">' + p[3] + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<span style="color:var(--m3-on-surface-var);">›</span>' +
+        '</div>';
+      }).join('');
+
+      body.innerHTML =
+        '<div class="m3-tonal-card" style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<div><b style="font-size:14px;">20 大场景 · 1,000 句地道美语</b><div style="font-size:11.5px; color:var(--m3-on-surface-var);">已通关 75 / 1,000 句 · 全量内置 0 流量</div></div>' +
+          '<span style="font-size:13px; font-weight:800; color:var(--m3-primary);">7.5%</span>' +
+        '</div>' +
+        '<input class="search-box" placeholder="🔍 搜索 1,000 句英文、中文或场景…" readonly />' +
+        rows;
+      return;
+    }
+
+    if (state.tab === 'detail') {
+      setTopBar(true, 'Shopping & Returns');
+      updateBottomNav(-1);
+      var sents = [
+        [1, 'Do you happen to have this jacket in a medium?', '请问这件夹克有中号吗？', '87'],
+        [2, 'Can I try this on in the fitting room?', '我可以去试衣间试试这件吗？', '91'],
+        [3, 'Is there any chance this goes on sale soon?', '这件近期有可能打折吗？', '74'],
+        [4, 'I\'d like to return this—it didn\'t quite fit.', '我想退掉这件，尺码不太合适。', '']
+      ];
+      body.innerHTML =
+        '<button class="m3-primary-btn" onclick="setPracticeState(\'pass\')">🎧 从上次进度开始熄屏跟读 (第 13 句)</button>' +
+        sents.map(function(s) {
+          return '<div class="m3-card" style="cursor:pointer;" onclick="setPracticeState(\'idle\')">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px;">' +
+              '<b style="font-size:13.5px;">' + s[0] + '. ' + s[1] + '</b>' +
+              (s[3] ? '<span style="font-size:11px; font-weight:800; color:' + (Number(s[3])>=80?'var(--m3-green)':'var(--m3-amber)') + ';">' + s[3] + '分</span>' : '') +
+            '</div>' +
+            '<div style="font-size:12px; color:var(--m3-on-surface-var); margin-top:3px;">' + s[2] + '</div>' +
+          '</div>';
+        }).join('');
+      return;
+    }
+
+    if (state.tab === 'review') {
+      setTopBar(false, '待复习本');
+      updateBottomNav(2);
+      if (state.reviewEmpty) {
+        body.innerHTML =
+          '<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--m3-on-surface-var);">' +
+            '<div style="font-size:36px; margin-bottom:8px;">✅</div>' +
+            '<b style="color:var(--m3-on-surface); font-size:15px;">暂无待复习短句</b>' +
+            '<div style="font-size:12px; margin-top:4px;">熄屏循环中若某句连续 3 次未达 ' + state.threshold + ' 分，会自动收纳至此处供集中突破。</div>' +
+          '</div>';
+      } else {
+        body.innerHTML =
+          '<button class="m3-primary-btn" onclick="setPracticeState(\'retry\')">🎧 一键开启错题熄屏循环 (2 句)</button>' +
+          '<div class="m3-card">' +
+            '<div style="display:flex; justify-content:space-between;"><b style="font-size:13.5px;">Is there any chance this goes on sale soon?</b><span style="font-size:11.5px; color:var(--m3-amber); font-weight:700;">最佳 74分</span></div>' +
+            '<div style="font-size:11.5px; color:var(--m3-on-surface-var); margin-top:4px;">弱项：Intonation (62) · 疑问句尾需自然升调</div>' +
+          '</div>' +
+          '<div class="m3-card">' +
+            '<div style="display:flex; justify-content:space-between;"><b style="font-size:13.5px;">Spot me on this last heavy set, will you?</b><span style="font-size:11.5px; color:var(--m3-amber); font-weight:700;">最佳 71分</span></div>' +
+            '<div style="font-size:11.5px; color:var(--m3-on-surface-var); margin-top:4px;">弱项：Stress (60) · 重读 Spot 与 heavy</div>' +
+          '</div>';
+      }
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>

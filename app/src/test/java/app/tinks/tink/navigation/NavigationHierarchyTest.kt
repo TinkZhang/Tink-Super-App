@@ -9,7 +9,7 @@ class NavigationHierarchyTest {
         assertEquals(
             listOf(
                 "Home", "健康", "ReadKeeper", "YT", "Lottery", "DiaryLoom", "Time", "M-W Builder", "识字",
-                "Baidu", "Connect", "LeetKeeper", "理发", "Salesforce", "随机", "植物探险",
+                "Baidu", "Connect", "口语跟读", "LeetKeeper", "理发", "Salesforce", "随机", "植物探险",
             ),
             allTopDestinations.map(MyNavKey::label),
         )
@@ -67,5 +67,12 @@ class NavigationHierarchyTest {
         assertEquals(ScreenPlant, ScreenPlantDex.topDestination())
         assertEquals(ScreenPlant, ScreenPlantCamera.topDestination())
         assertEquals(ScreenPlant, ScreenPlantDetail("species-1").topDestination())
+    }
+
+    @Test
+    fun topDestination_mapsSpeakingScenarioToSpeaking() {
+        assertEquals(ScreenSpeaking, ScreenSpeaking.topDestination())
+        assertEquals(ScreenSpeaking, ScreenSpeakingScenario("shopping-returns").topDestination())
+        org.junit.Assert.assertTrue(allTopDestinations.contains(ScreenSpeaking))
     }
 }
