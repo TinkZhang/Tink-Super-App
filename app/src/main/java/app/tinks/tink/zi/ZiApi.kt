@@ -28,8 +28,14 @@ interface ZiApi {
     suspend fun putWrittenZi(@Body request: WrittenZiRequest): WrittenZiResult
 
     @POST("story/generate")
-    suspend fun generateStory(@Body request: StoryGenerateRequest)
+    suspend fun generateStory(@Body request: StoryGenerateRequest): GeneratedStoryDto
 }
+
+@Serializable
+data class GeneratedStoryDto(
+    val title: String,
+    val content: String,
+)
 
 @Serializable
 data class PutZiRequest(

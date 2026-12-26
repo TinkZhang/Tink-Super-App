@@ -67,6 +67,6 @@ class WrittenZiRepositoryTest {
         override suspend fun getZis(size: Int?, proficiency: Int?): List<ZiDto> = error("Unexpected reading request")
         override suspend fun putZi(request: PutZiRequest): Unit = error("Unexpected reading write")
         override suspend fun getLearntZiNum(): Int = error("Unexpected reading count request")
-        override suspend fun generateStory(request: StoryGenerateRequest): Unit = error("Unexpected story request")
+        override suspend fun generateStory(request: StoryGenerateRequest): GeneratedStoryDto = error("Unexpected story request")
     }
 }

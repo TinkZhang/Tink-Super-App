@@ -170,7 +170,7 @@ class ZiViewModel @Inject constructor(
                     is ApiResult.Error -> _state.update {
                         it.copy(isLoading = false)
                     }.also {
-                        AppSnackbarBus.showMessage("故事生成失败")
+                        AppSnackbarBus.showMessage("故事生成失败：${result.message}")
                     }
                 }
             }.launchIn(viewModelScope)

@@ -148,8 +148,14 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideZiApi(retrofit: Retrofit): ZiApi =
-        retrofit.create(ZiApi::class.java)
+    fun provideZiApi(retrofit: Retrofit, okHttpClient: OkHttpClient): ZiApi {
+        val client = okHttpClient.newBuilder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+        return retrofit.newBuilder().client(client).build().create(ZiApi::class.java)
+    }
 
     @Provides
     @Singleton

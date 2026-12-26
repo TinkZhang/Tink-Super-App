@@ -62,6 +62,7 @@ class ZiRepository @Inject constructor(
                 api.generateStory(
                     request = StoryGenerateRequest(length = length)
                 )
+                Unit
             } catch (e: Exception) {
                 println("API call failed with exception: ${e.message}")
                 println("Exception stack trace: $e")
